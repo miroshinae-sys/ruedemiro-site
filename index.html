@@ -65,22 +65,15 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 .blackrdm-heading{margin:0;font:400 clamp(33px,3.8vw,54px)/1 'Forum',Georgia,serif}
 .blackrdm-code{margin:4px 0 0;font:400 clamp(13px,1.35vw,22px)/1.25 'IBM Plex Mono',monospace;white-space:nowrap}
 .blackrdm-dates{margin:3px 0 0;font:400 clamp(10px,1.05vw,14px)/1.25 'IBM Plex Mono',monospace;letter-spacing:.035em}
-.blackrdm-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.hero-fig img[hidden]{display:none !important}
 @media (min-width:901px){
   .blackrdm-active .hero-fig{align-self:start}
+  .blackrdm-active .hero-fig::after{content:'';position:absolute;inset:0 auto auto 0;width:230px;height:128px;background:linear-gradient(90deg,#FFF 65%,transparent);mask-image:linear-gradient(#000 75%,transparent);pointer-events:none}
   .blackrdm-active .hero-txt{padding-top:76px}
 }
 @media (max-width:900px){
-  .blackrdm-active .hero-fig{aspect-ratio:1 / 1 !important}
-  .blackrdm-lockup{top:8px}
-  .blackrdm-photo{object-position:50% 0%}
+  .blackrdm-lockup{position:static;order:-2;transform:none;margin:0 auto -6px}
   .blackrdm-code{font-size:14px}
   .blackrdm-dates{font-size:11px}
-}
-@media (max-width:480px){
-  .blackrdm-active .hero-fig{box-sizing:content-box;padding-top:20px;background:#D5D5D5 !important}
-  .blackrdm-photo{mask-image:linear-gradient(180deg,transparent,#000 10px)}
 }
 @media (max-width:360px){
   .blackrdm-heading{font-size:30px}
@@ -146,8 +139,7 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 <div style="display: flex; gap: 12px 28px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid #1B1A19; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.04em"><span>2190&nbsp;₽&nbsp;· 100&nbsp;МЛ</span><span>НАБОРЫ С&nbsp;ПОДНОСОМ&nbsp;— ОТ&nbsp;3990&nbsp;₽</span><span>ДОСТАВКА В&nbsp;ПВЗ СДЭК&nbsp;— 0&nbsp;₽</span></div>
 </div>
 <figure class="hero-fig" style="grid-column: 7 / span 6; margin: 0; position: relative; aspect-ratio: 1 / 1; max-height: calc(100vh - 170px); min-height: 420px; width: 100%; overflow: hidden; background: #ECE8E1">
-<img id="rdm-hero-bottles" src="/img/v2/hero-bottles.jpg" alt="Флаконы пяти масел RUE DE MIRÓ на белом столе в солнечном свете" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block">
-<img id="blackrdm-photo" class="blackrdm-photo" data-campaign-src="/img/v2/set-collection-2.jpg" alt="Два стальных подноса RUE DE MIRÓ и флаконы масла, вид сверху" hidden>
+<img src="/img/v2/hero-bottles.jpg" alt="Флаконы пяти масел RUE DE MIRÓ на белом столе в солнечном свете" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block">
 </figure>
 </div>
 </div>
@@ -159,8 +151,6 @@ a{color:#1B1A19}a:hover{color:#4A4846}
     var topLine = document.getElementById('blackrdm-top');
     var serviceStrip = document.getElementById('rdm-service-strip');
     var lockup = document.getElementById('blackrdm-lockup');
-    var photo = document.getElementById('blackrdm-photo');
-    var regularPhoto = document.getElementById('rdm-hero-bottles');
     var starts = Date.parse('2026-11-23T00:00:00+03:00');
     var ends = Date.parse('2026-12-01T00:00:00+03:00');
     var preview = location.hostname === 'test.ruedemiro.com' && /^\/blackrdm-preview-26(?:\.html)?\/?$/.test(location.pathname);
@@ -168,10 +158,9 @@ a{color:#1B1A19}a:hover{color:#4A4846}
     function updateHero() {
       var now = Date.now();
       var active = preview || (now >= starts && now < ends);
-      if (active && !photo.hasAttribute('src')) photo.src = photo.getAttribute('data-campaign-src');
       hero.classList.toggle('blackrdm-active', active);
-      topLine.hidden = lockup.hidden = photo.hidden = !active;
-      serviceStrip.hidden = regularPhoto.hidden = active;
+      topLine.hidden = lockup.hidden = !active;
+      serviceStrip.hidden = active;
       window.clearTimeout(transitionTimer);
       if (!preview && now < ends) {
         var transition = now < starts ? starts : ends;
