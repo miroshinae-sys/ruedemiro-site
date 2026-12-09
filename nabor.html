@@ -240,7 +240,7 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 </div>
 <script type="text/plain" id="dc-script">
 var RDM = (function () {
-  var K = 'rdm-cart', PRICE = 2190, FREE = 5000;
+  var K = 'rdm-cart', PRICE = 1890, FREE = 5000;
   var P = {
     core: { name: 'CORE', tagline: 'Восстановление и комфорт', img: '/img/v2/core-pack-crop.jpg', color: '#EFEBE0', href: '/core' },
     recharge: { name: 'RECHARGE', tagline: 'Тонус и эластичность', img: '/img/v2/recharge-pack-crop.jpg', color: '#EDC6CC', href: '/recharge' },
@@ -464,14 +464,14 @@ class Component extends DCLogic {
     var MODES = {
       duet: { n: 2, tray: 'ruelle', price: 3990, name: 'Дуэт', img: '/img/v2/set-duet.jpg', gal: ['/img/v2/set-duet.jpg', '/img/v2/set-duet-2.jpg', '/img/v2/tray-ruelle-life.jpg'], alt: 'Набор Дуэт: два масла и поднос Ruelle в подарочной коробке',
         lead: 'Два масла на выбор и узкий стальной поднос Ruelle в подарочной коробке. Одно масло можно взять дважды.',
-        text: 'Набор приедет в подарочной коробке: два флакона, стальной поднос Ruelle 20 × 8,5 см, открытка из серии «Из жизни», калька «Кожа отражает» и письмо от основательницы. Поднос встанет у раковины или на полке — масло всегда под рукой. К каждому флакону — travel bag в подарок.' },
+        text: 'Набор приедет в подарочной коробке: два флакона, стальной поднос Ruelle 20 × 8,5 см, открытка из серии «Из жизни», калька «Кожа отражает» и письмо от основательницы. Поднос встанет у раковины или на полке — масло всегда под рукой. К каждому флакону — дорожный чехол в подарок.' },
       trio: { n: 3, tray: 'place', price: 6190, name: 'Трио', img: '/img/v2/set-trio.jpg', gal: ['/img/v2/set-trio.jpg', '/img/v2/set-trio-2.jpg', '/img/v2/tray-place.jpg', '/img/v2/set-trio-4.jpg'], alt: 'Набор Трио: три масла и поднос Place',
         lead: 'Три масла на выбор и большой стальной поднос Place в подарочной коробке. Одно масло можно взять несколько раз.',
-        text: 'Набор приедет в подарочной коробке: три флакона, стальной поднос Place 20,4 × 15,6 см, открытка из серии «Из жизни», калька «Кожа отражает» и письмо от основательницы. На подносе поместятся флаконы, свеча и украшения. К каждому флакону — travel bag в подарок.' },
+        text: 'Набор приедет в подарочной коробке: три флакона, стальной поднос Place 20,4 × 15,6 см, открытка из серии «Из жизни», калька «Кожа отражает» и письмо от основательницы. На подносе поместятся флаконы, свеча и украшения. К каждому флакону — дорожный чехол в подарок.' },
       collection: { n: 5, tray: 'both', price: 9790, name: 'Коллекция', img: '/img/v2/set-collection.jpg', gal: ['/img/v2/set-collection.jpg', '/img/v2/set-collection-2.jpg', '/img/v2/trays-pair.jpg', '/img/v2/set-collection-4.jpg', '/img/v2/set-collection-5.jpg'], alt: 'Набор Коллекция: пять масел на подносе Place',
         lead: 'Пять масел на выбор и оба стальных подноса — Ruelle и Place. Можно взять все пять формул или повторить любимые.',
-        text: 'Набор приедет в подарочной коробке: пять флаконов, подносы Ruelle и Place, открытка из серии «Из жизни», калька «Кожа отражает» и письмо от основательницы. Place — для туалетного столика, Ruelle — для ванной. К каждому флакону — travel bag в подарок.' } };
-    var M = MODES[mode] || MODES.duet, K = ['core', 'recharge', 'escape', 'weightless', 'balance'], PRICE = 2190;
+        text: 'Набор приедет в подарочной коробке: пять флаконов, подносы Ruelle и Place, открытка из серии «Из жизни», калька «Кожа отражает» и письмо от основательницы. Place — для туалетного столика, Ruelle — для ванной. К каждому флакону — дорожный чехол в подарок.' } };
+    var M = MODES[mode] || MODES.duet, K = ['core', 'recharge', 'escape', 'weightless', 'balance'], PRICE = 1890;
     var TRF = { ruelle: 590, place: 990, both: 1580 }, TRN = { ruelle: 'Поднос Ruelle', place: 'Поднос Place', both: 'Подносы Ruelle и Place' };
     var DEF = { duet: { core: 1, recharge: 1 }, trio: { core: 1, recharge: 1, escape: 1 }, collection: { core: 1, recharge: 1, escape: 1, weightless: 1, balance: 1 } };
     var sum = function (c) { return K.reduce(function (a, k) { return a + (c[k] || 0); }, 0); };
