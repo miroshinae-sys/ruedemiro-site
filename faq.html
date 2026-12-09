@@ -232,7 +232,7 @@ h2{font-size:26px !important}
 </div>
 <script type="text/plain" id="dc-script">
 var RDM = (function () {
-  var K = 'rdm-cart', PRICE = 1890, FREE = 5000;
+  var K = 'rdm-cart', PRICE = 1890, FULL_PRICE = 2190, FREE = 5000;
   var P = {
     core: { name: 'CORE', tagline: 'Восстановление и комфорт', img: '/img/v2/core-pack-crop.jpg', color: '#EFEBE0', href: '/core' },
     recharge: { name: 'RECHARGE', tagline: 'Тонус и эластичность', img: '/img/v2/recharge-pack-crop.jpg', color: '#EDC6CC', href: '/recharge' },
@@ -255,7 +255,7 @@ var RDM = (function () {
   function kitKey(oils, tray) { return 'kit:' + oils.slice().sort().join('.') + ':' + (tray || 'none'); }
   var DEAL = { '2:ruelle': { price: 3990, name: 'Дуэт' }, '3:place': { price: 6190, name: 'Трио' }, '5:both': { price: 9790, name: 'Коллекция' } };
   function kitName(k) { var x = DEAL[k.oils.length + ':' + k.tray]; return x ? x.name : 'Свой набор'; }
-  function kitPrice(k) { var n = k.oils.length, tf = k.tray === 'none' ? 0 : k.tray === 'both' ? TR.ruelle.price + TR.place.price : TR[k.tray].price, full = n * PRICE + tf, x = DEAL[n + ':' + k.tray];
+  function kitPrice(k) { var n = k.oils.length, tf = k.tray === 'none' ? 0 : k.tray === 'both' ? TR.ruelle.price + TR.place.price : TR[k.tray].price, full = n * FULL_PRICE + tf, x = DEAL[n + ':' + k.tray];
     if (x) return { price: x.price, full: full, n: n, disc: 0, trayPrice: 0, deal: true };
     var d = disc(n), oils = Math.round(n * PRICE * (100 - d) / 100);
     return { price: oils + tf, full: full, n: n, disc: d, trayPrice: tf }; }
@@ -269,12 +269,12 @@ var RDM = (function () {
     var dv = disc(looseN), d = looseN ? Math.max(dv, wp) : 0, hasTray = false;
     if (looseN) { var unitK = PRICE * (100 - d), target = Math.round(looseN * unitK / 100) * 100, diff = target - looseN * unitK;
       ORDER.forEach(function (id) { var q = c[id] | 0; if (q <= 0) return; var amt = unitK * q + diff; diff = 0;
-        lines.push({ id: id, name: P[id].name, sub: P[id].tagline, img: P[id].img, color: P[id].color, href: P[id].href, qty: q, amount: amt / 100, full: PRICE * q }); });
+        lines.push({ id: id, name: P[id].name, sub: P[id].tagline, img: P[id].img, color: P[id].color, href: P[id].href, qty: q, amount: amt / 100, full: FULL_PRICE * q }); });
       // рубли по строкам без копеек, сумма строк = итог (метод наибольших остатков)
       var ls = lines.slice(), fl = ls.map(function (l) { return Math.floor(l.amount); }), rest = target / 100 - fl.reduce(function (a, b) { return a + b; }, 0);
       ls.map(function (l, i) { return [l.amount - fl[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) { fl[x[1]] += rest > 0 ? 1 : 0; rest--; });
       ls.forEach(function (l, i) { l.amount = fl[i]; });
-      full += looseN * PRICE; sum += target / 100; units += looseN; }
+      full += looseN * FULL_PRICE; sum += target / 100; units += looseN; }
     Object.keys(c).forEach(function (id) { var q = Math.min(20, c[id] | 0); if (q <= 0) return; var m = /^tray_(place|ruelle)$/.exec(id), k = null, t;
       if (m) { t = TR[m[1]]; var pr = Math.round(t.price * (100 - wp) / 100); hasTray = true;
         lines.push({ id: id, name: t.name, sub: t.tagline, img: t.img, color: '#ECE8E1', href: '/#trays', qty: q, amount: pr * q, full: t.price * q }); full += t.price * q; sum += pr * q; units += q; return; }
@@ -288,10 +288,10 @@ var RDM = (function () {
              promoApplied: wp > 0 && ((looseN > 0 && wp > dv) || hasTray), n: count(c) };
   }
   // совместимость: расчёт только по маслам поштучно
-  function totals(c) { c = c || get(); var n = 0; ORDER.forEach(function (id) { n += (c[id] | 0) > 0 ? c[id] | 0 : 0; }); var d = disc(n), full = n * PRICE, sum = Math.round(full * (100 - d) / 100);
+  function totals(c) { c = c || get(); var n = 0; ORDER.forEach(function (id) { n += (c[id] | 0) > 0 ? c[id] | 0 : 0; }); var d = disc(n), full = n * FULL_PRICE, sum = Math.round(n * PRICE * (100 - d) / 100);
     return { n: n, disc: d, full: full, unit: n ? sum / n : PRICE, sum: sum, save: full - sum }; }
   return {
-    P: P, TR: TR, SETS: SETS, ORDER: ORDER, PRICE: PRICE, FREE: FREE, get: get, count: count, disc: disc, rub: rub, totals: totals, order: order,
+    P: P, TR: TR, SETS: SETS, ORDER: ORDER, PRICE: PRICE, FULL_PRICE: FULL_PRICE, FREE: FREE, get: get, count: count, disc: disc, rub: rub, totals: totals, order: order,
     kitKey: kitKey, kitParse: kitParse, kitPrice: kitPrice, kitName: kitName, kitTitle: kitTitle,
     add: function (id, q) { var c = get(); c[id] = (c[id] || 0) + (q || 1); save(c); },
     set: function (id, q) { var c = get(); if (q > 0) c[id] = q; else delete c[id]; save(c); },

@@ -11,6 +11,7 @@ function cfg(): array {
         if (is_file($local)) $c = array_replace_recursive($c, require $local);
         // значения по умолчанию для настроек, которых может не быть в старом config.php на хостинге
         $c += ['welcome' => ['percent' => 10, 'days' => 60]];
+        $c += ['full_price' => 2190]; // цена флакона до скидок для сравнения и расчёта выгоды
         // доставка: с какой суммы товаров бесплатно (0 — всегда бесплатно)
         $c += ['ship' => ['pvz_free' => 0, 'courier_free' => 5000, 'far_pvz_free' => 3500, 'far_courier_free' => 7000,
             'far_regions' => ['Камчат', 'Магадан', 'Сахалин', 'Чукот', 'Саха', 'Якут', 'Амурск', 'Еврейск', 'Хабаровск', 'Приморск', 'Калининград'],
@@ -95,7 +96,7 @@ function kit_parse(string $key): ?array {
 }
 function kit_price(array $k): array {
     $c = cfg(); $n = count($k['oils']);
-    $tf = $k['tray'] === 'none' ? 0 : ($k['tray'] === 'both' ? $c['trays']['ruelle']['price'] + $c['trays']['place']['price'] : $c['trays'][$k['tray']]['price']); $full = $n * $c['price'] + $tf;
+    $tf = $k['tray'] === 'none' ? 0 : ($k['tray'] === 'both' ? $c['trays']['ruelle']['price'] + $c['trays']['place']['price'] : $c['trays'][$k['tray']]['price']); $full = $n * $c['full_price'] + $tf;
     $deal = $c['deals'][$n . ':' . $k['tray']] ?? null;
     if ($deal) return ['price' => (int)$deal['price'], 'full' => $full, 'disc' => 0, 'tray_price' => 0, 'n' => $n];
     $d = discount($n); $oils = (int)round($n * $c['price'] * (100 - $d) / 100);
@@ -162,7 +163,7 @@ function price_order(array $items, ?array $promo = null): array {
                                $lines[] = ['code' => $id, 'name' => $name, 'qty' => 1, 'price' => $unitK + $diff, 'object' => 1]; $diff = 0; }
             else $lines[] = ['code' => $id, 'name' => $name, 'qty' => $q, 'price' => $unitK, 'object' => 1];
         }
-        $full += $looseN * $c['price']; $goods += $target / 100;
+        $full += $looseN * $c['full_price']; $goods += $target / 100;
     }
     foreach ($trays as $t => $q) {
         $pr = $c['trays'][$t]['price']; $pk = (int)round($pr * (100 - $wp) / 100) * 100;
