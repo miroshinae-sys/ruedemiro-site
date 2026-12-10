@@ -19,13 +19,13 @@ function input_text(array $data, string $key, int $max): string {
 
 $preview = basename(dirname(__DIR__, 2)) === 'test.ruedemiro.com';
 $now = new DateTimeImmutable();
-$starts = new DateTimeImmutable('2026-12-12 00:00:00');
+$starts = new DateTimeImmutable('2026-12-10 00:00:00');
 $ends = new DateTimeImmutable('2026-12-14 00:00:00');
 $state = $preview || ($now >= $starts && $now < $ends) ? 'open' : ($now < $starts ? 'upcoming' : 'closed');
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET') respond(['ok' => true, 'state' => $state, 'preview' => $preview]);
 if ($method !== 'POST') respond(['ok' => false, 'error' => 'Метод не поддерживается.'], 405);
-if ($state !== 'open') respond(['ok' => false, 'state' => $state, 'error' => $state === 'upcoming' ? 'Регистрация откроется 12 декабря.' : 'Регистрация завершена.'], 403);
+if ($state !== 'open') respond(['ok' => false, 'state' => $state, 'error' => $state === 'upcoming' ? 'Регистрация откроется 10 декабря.' : 'Регистрация завершена.'], 403);
 $contentType = strtolower((string)($_SERVER['CONTENT_TYPE'] ?? ''));
 if (strpos($contentType, 'application/json') !== 0) respond(['ok' => false, 'error' => 'Неверный формат заявки.'], 415);
 $raw = file_get_contents('php://input', false, null, 0, 8001);

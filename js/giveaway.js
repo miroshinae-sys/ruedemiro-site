@@ -66,7 +66,7 @@
     active = data.state === 'open';
     if (data.preview) status.textContent = 'Тестовая версия · заявки не участвуют в розыгрыше.';
     else if (active) status.textContent = '';
-    else if (data.state === 'upcoming') status.textContent = 'Регистрация откроется 12 декабря.';
+    else if (data.state === 'upcoming') status.textContent = 'Регистрация откроется 10 декабря.';
     else if (data.state === 'closed') status.textContent = 'Регистрация завершена. Итоги — 14 декабря в Telegram и Instagram*.';
     else status.textContent = 'Не удалось проверить регистрацию. Обновите страницу.';
     update();
