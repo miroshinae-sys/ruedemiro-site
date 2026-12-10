@@ -45,18 +45,22 @@
   });
 
   function chosen() { return oils.filter(function (oil) { return oil.checked; }); }
-  function complete() {
-    return ['telegram_follow','instagram_follow','rules','personal'].every(function (n) {
-      return form.elements[n].checked;
-    }) && chosen().length === 2 && ['telegram','email'].every(function (n) {
-      return form.elements[n].value.trim().length > 0;
-    });
+  function validationMessage() {
+    var fields = form.elements;
+    if (!fields.telegram_follow.checked) return 'Подтвердите подписку на Telegram-канал — поставьте галочку в первом шаге.';
+    if (!fields.instagram_follow.checked) return 'Подтвердите подписку на Instagram — поставьте галочку в первом шаге.';
+    if (chosen().length !== 2) return 'Выберите два масла в разделе PERSONAL DUET.';
+    if (!fields.telegram.value.trim()) return 'Укажите ваш ник в Telegram.';
+    if (!fields.email.value.trim() || !fields.email.validity.valid) return 'Укажите корректный адрес электронной почты.';
+    if (!fields.rules.checked) return 'Отметьте согласие с правилами розыгрыша.';
+    if (!fields.personal.checked) return 'Отметьте согласие на обработку персональных данных.';
+    return '';
   }
   function update() {
     var selected = chosen().length;
     oils.forEach(function (oil) { oil.disabled = selected >= 2 && !oil.checked; });
     count.textContent = 'Выбрано ' + selected + ' из 2';
-    submit.disabled = !active || busy || !complete();
+    submit.disabled = !active || busy;
   }
   function setState(data) {
     active = data.state === 'open';
@@ -78,7 +82,8 @@
     event.preventDefault();
     message.hidden = true;
     if (!active || busy) return;
-    if (!complete()) { showError('Выполните условия, выберите два масла и заполните контакты.'); return; }
+    var invalid = validationMessage();
+    if (invalid) { showError(invalid); return; }
     if (!form.reportValidity()) return;
     var fields = form.elements;
     var data = {
