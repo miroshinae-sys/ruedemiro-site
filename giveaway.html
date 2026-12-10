@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&amp;family=Forum&amp;family=Montserrat:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
 <link rel="stylesheet" href="/giveaway.css?v=20261210-2">
-<script src="/js/giveaway.js?v=20261210-2" defer></script>
+<script src="/js/giveaway.js?v=20261210-3" defer></script>
 </head>
 <body>
 <main class="giveaway">
@@ -58,13 +58,13 @@
       <div class="eyebrow muted">[ 03 · YOUR CONTACTS ]</div>
       <h2 id="contact-title">Оставьте свои контакты</h2>
       <div class="fields">
-        <label>Имя *<input type="text" name="name" autocomplete="given-name" class="ym-disable-keys" maxlength="60" required placeholder="Ваше имя"></label>
+        <label>Имя (необязательно)<input type="text" name="name" autocomplete="given-name" class="ym-disable-keys" maxlength="60" placeholder="Ваше имя"></label>
         <label>Имя пользователя в Telegram *<input type="text" name="telegram" autocomplete="off" class="ym-disable-keys" maxlength="33" required placeholder="@username" autocapitalize="none" spellcheck="false"></label>
-        <label>Имя пользователя в Instagram*<input type="text" name="instagram" autocomplete="off" class="ym-disable-keys" maxlength="31" required placeholder="@username" autocapitalize="none" spellcheck="false"></label>
-        <label>Электронная почта<input type="email" name="email" autocomplete="email" class="ym-disable-keys" maxlength="120" placeholder="name@email.ru"></label>
-        <label>Телефон<input type="tel" name="phone" autocomplete="tel" class="ym-disable-keys" maxlength="32" placeholder="+7 (___) ___-__-__"></label>
+        <label>Имя пользователя в Instagram* (необязательно)<input type="text" name="instagram" autocomplete="off" class="ym-disable-keys" maxlength="31" placeholder="@username" autocapitalize="none" spellcheck="false"></label>
+        <label>Электронная почта *<input type="email" name="email" autocomplete="email" class="ym-disable-keys" maxlength="120" required placeholder="name@email.ru"></label>
+        <label>Телефон (необязательно)<input type="tel" name="phone" autocomplete="tel" class="ym-disable-keys" maxlength="32" placeholder="+7 (___) ___-__-__"></label>
       </div>
-      <p class="note">Укажите хотя бы один способ связи: телефон или e-mail.</p>
+      <p class="note">Обязательные поля — ник в Telegram и электронная почта.</p>
     </section>
     <section class="step consents" aria-label="Согласия">
       <label class="check"><input type="checkbox" name="rules" required><span>Принимаю <a href="/giveaway-rules" target="_blank" rel="noopener">правила розыгрыша</a></span></label>

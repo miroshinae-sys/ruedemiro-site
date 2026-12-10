@@ -52,12 +52,11 @@ $phone = preg_replace('/\D/', '', $phoneInput);
 if (strlen($phone) === 10) $phone = '7' . $phone;
 if (strlen($phone) === 11 && $phone[0] === '8') $phone = '7' . substr($phone, 1);
 if ($phone !== '') $phone = '+' . $phone;
-if (!preg_match('/\p{L}/u', $name)) respond(['ok' => false, 'error' => 'Укажите ваше имя.'], 400);
+if ($name !== '' && !preg_match('/\p{L}/u', $name)) respond(['ok' => false, 'error' => 'Укажите ваше имя.'], 400);
 if (!preg_match('/^[a-z0-9_]{1,32}$/D', $telegram)) respond(['ok' => false, 'error' => 'Проверьте имя пользователя в Telegram.'], 400);
-if (!preg_match('/^[a-z0-9._]{1,30}$/D', $instagram)) respond(['ok' => false, 'error' => 'Проверьте имя пользователя в Instagram.'], 400);
-if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) respond(['ok' => false, 'error' => 'Проверьте адрес электронной почты.'], 400);
+if ($instagram !== '' && !preg_match('/^[a-z0-9._]{1,30}$/D', $instagram)) respond(['ok' => false, 'error' => 'Проверьте имя пользователя в Instagram.'], 400);
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) respond(['ok' => false, 'error' => 'Проверьте адрес электронной почты.'], 400);
 if ($phoneInput !== '' && !preg_match('/^\+\d{10,15}$/D', $phone)) respond(['ok' => false, 'error' => 'Проверьте номер телефона.'], 400);
-if ($email === '' && $phone === '') respond(['ok' => false, 'error' => 'Укажите телефон или электронную почту.'], 400);
 
 $source = [];
 $rawSource = $in['source'] ?? [];
@@ -70,7 +69,7 @@ $entry = [
     'created_at' => $now->format(DATE_ATOM),
     'name' => $name,
     'telegram' => '@' . $telegram,
-    'instagram' => '@' . $instagram,
+    'instagram' => $instagram === '' ? '' : '@' . $instagram,
     'email' => $email,
     'phone' => $phone,
     'oils' => array_values($oils),
@@ -79,7 +78,7 @@ $entry = [
     'rules' => true,
     'personal' => true,
     'marketing' => ($in['marketing'] ?? false) === true,
-    'consent_version' => '2026-12-10',
+    'consent_version' => '2026-12-10-2',
     'source' => $source,
     'ip_hash' => hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')),
     'preview' => $preview,
@@ -101,7 +100,8 @@ function save_entry(array $entry, string $dir): string {
         }
         $recent = 0;
         foreach ($all as $existing) {
-            if ($existing['telegram'] === $entry['telegram'] || $existing['instagram'] === $entry['instagram'] ||
+            if ($existing['telegram'] === $entry['telegram'] ||
+                ($entry['instagram'] !== '' && $existing['instagram'] === $entry['instagram']) ||
                 ($entry['email'] !== '' && $existing['email'] === $entry['email']) ||
                 ($entry['phone'] !== '' && $existing['phone'] === $entry['phone'])) return 'duplicate';
             if (($existing['ip_hash'] ?? '') === $entry['ip_hash'] && strtotime($existing['created_at']) > time() - 900) $recent++;

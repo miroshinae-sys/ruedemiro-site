@@ -48,9 +48,9 @@
   function complete() {
     return ['telegram_follow','instagram_follow','rules','personal'].every(function (n) {
       return form.elements[n].checked;
-    }) && chosen().length === 2 && ['name','telegram','instagram'].every(function (n) {
+    }) && chosen().length === 2 && ['telegram','email'].every(function (n) {
       return form.elements[n].value.trim().length > 0;
-    }) && (form.elements.email.value.trim() || form.elements.phone.value.trim());
+    });
   }
   function update() {
     var selected = chosen().length;
