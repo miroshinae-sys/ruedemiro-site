@@ -34,7 +34,7 @@ $in = json_decode($raw, true);
 if (!is_array($in)) respond(['ok' => false, 'error' => 'Проверьте данные заявки.'], 400);
 if (input_text($in, 'website', 100) !== '' || !is_numeric($in['ms'] ?? null) || (int)$in['ms'] < 1000) respond(['ok' => false, 'error' => 'Проверьте данные и попробуйте ещё раз.'], 400);
 
-foreach (['telegram_follow', 'instagram_follow', 'story', 'rules', 'personal'] as $field) {
+foreach (['telegram_follow', 'instagram_follow', 'rules', 'personal'] as $field) {
     if (($in[$field] ?? false) !== true) respond(['ok' => false, 'error' => 'Подтвердите условия участия и обязательные согласия.'], 400);
 }
 $validOils = ['core', 'recharge', 'escape', 'weightless', 'balance'];
@@ -76,7 +76,6 @@ $entry = [
     'oils' => array_values($oils),
     'telegram_follow' => true,
     'instagram_follow' => true,
-    'story' => true,
     'rules' => true,
     'personal' => true,
     'marketing' => ($in['marketing'] ?? false) === true,

@@ -46,7 +46,7 @@
 
   function chosen() { return oils.filter(function (oil) { return oil.checked; }); }
   function complete() {
-    return ['telegram_follow','instagram_follow','story','rules','personal'].every(function (n) {
+    return ['telegram_follow','instagram_follow','rules','personal'].every(function (n) {
       return form.elements[n].checked;
     }) && chosen().length === 2 && ['name','telegram','instagram'].every(function (n) {
       return form.elements[n].value.trim().length > 0;
@@ -90,7 +90,6 @@
       oils: chosen().map(function (oil) { return oil.value; }),
       telegram_follow: fields.telegram_follow.checked,
       instagram_follow: fields.instagram_follow.checked,
-      story: fields.story.checked,
       rules: fields.rules.checked,
       personal: fields.personal.checked,
       marketing: fields.marketing.checked,

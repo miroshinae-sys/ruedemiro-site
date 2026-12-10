@@ -24,7 +24,7 @@ function row_values(array $r): array {
     return [
         date('d.m.Y H:i:s', strtotime($r['created_at'])), $r['name'], $r['telegram'], $r['instagram'],
         $r['email'], $r['phone'], strtoupper($r['oils'][0]), strtoupper($r['oils'][1]),
-        yes($r['telegram_follow'] && $r['instagram_follow'] && $r['story'] && $r['rules']),
+        yes($r['telegram_follow'] && $r['instagram_follow'] && $r['rules']),
         yes($r['personal']), yes($r['marketing']), $r['consent_version'],
         $r['source']['utm_source'] ?? '', $r['source']['utm_medium'] ?? '', $r['source']['utm_campaign'] ?? '', $r['source']['utm_content'] ?? '',
     ];

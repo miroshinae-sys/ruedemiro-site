@@ -38,7 +38,6 @@ h2 { font-size: clamp(23px, 5.5vw, 28px); line-height: 1.25; font-weight: 500; l
 .check > input:checked { border-color: var(--ink); background: var(--ink); }
 .check > input:checked::after { content: "✓"; color: white; font-size: 15px; line-height: 1; }
 .check > span { padding-top: 1px; }
-.story-note { margin: -2px 0 0 36px; }
 .note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .oils { display: grid; gap: 12px; }
 .oil { position: relative; display: flex; align-items: center; gap: 10px; padding: 11px 11px 11px 10px; min-height: 68px; border: 1px solid #CBC7C0; border-radius: 8px; cursor: pointer; }
