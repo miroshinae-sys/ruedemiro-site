@@ -129,7 +129,7 @@ td{max-width:340px}td.n{white-space:nowrap}.st-paid{font-weight:600}.st-failed,.
 </style></head><body>
 <header><h1>RUE DE MIRÓ — заказы</h1>
 <div class="sub">Заказов: <?= count($orders) ?> · оплачено: <?= count($paid) ?> на <?= rub($paidSum) ?> · сертификатов: <?= count($certs) ?> · подписчиков: <?= count($subs) ?> · только просмотр</div></header>
-<nav><?php foreach ($tabs as $k => $v): ?><a href="?t=<?= $k ?>" class="<?= $k === $t ? 'on' : '' ?>"><?= e($v[0]) ?> · <?= count($v[1]) ?></a><?php endforeach; ?></nav>
+<nav><?php foreach ($tabs as $k => $v): ?><a href="?t=<?= $k ?>" class="<?= $k === $t ? 'on' : '' ?>"><?= e($v[0]) ?> · <?= count($v[1]) ?></a><?php endforeach; ?><a href="/admin/giveaway.php">Розыгрыш</a></nav>
 <form method="get"><input type="hidden" name="t" value="<?= e($t) ?>"><?php if ($only !== ''): ?><input type="hidden" name="st" value="<?= e($only) ?>"><?php endif; ?>
 <input type="search" name="q" value="<?= e($q) ?>" placeholder="Поиск: имя, телефон, почта, номер, код" aria-label="Поиск">
 <button type="submit">Найти</button><?php if ($q !== ''): ?><a class="btn o" href="<?= e($link(['q' => ''])) ?>">Сбросить</a><?php endif; ?>
