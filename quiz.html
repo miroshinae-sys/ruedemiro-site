@@ -219,7 +219,7 @@ h2{font-size:26px !important}
 <sc-if value="{{res.spf}}" hint-placeholder-val="{{false}}"><div style="font-size: 12px; line-height: 1.5; letter-spacing: 0.04em; color: #4A4846">Содержит SPF&nbsp;20</div></sc-if>
 <div style="font-size: 14px; line-height: 1.6"><span style="font-weight: 500">Зоны:</span> {{res.zones}}</div>
 <div style="display: flex; gap: 12px; flex-wrap: wrap; padding-top: 8px">
-<button type="button" class="btn" data-dc-onclick="{{res.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1B1A19; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">В&nbsp;корзину&nbsp;· 1890&nbsp;₽</button>
+<button type="button" class="btn" data-dc-onclick="{{res.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1B1A19; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">В&nbsp;корзину&nbsp;· 2190&nbsp;₽</button>
 <a data-dc-href="{{res.href}}" class="btn-o" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid #1B1A19; color: #1B1A19; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">Подробнее</a>
 </div>
 </div>
@@ -231,7 +231,7 @@ h2{font-size:26px !important}
 <div style="font-family: 'Forum', Georgia, serif; font-size: 26px; letter-spacing: 0.08em">{{add.name}}</div>
 <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A4846">{{add.note}}</p>
 </div>
-<div class="qz-addact" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0"><button type="button" class="btn" data-dc-onclick="{{add.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 28px; background: #1B1A19; color: #FFFFFF; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; min-height: 48px; padding: 0 20px">В&nbsp;корзину&nbsp;· 1890&nbsp;₽</button><a data-dc-href="{{add.href}}" style="font-size: 14px; font-weight: 500; text-underline-offset: 4px; padding: 10px 0">Подробнее →</a></div>
+<div class="qz-addact" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0"><button type="button" class="btn" data-dc-onclick="{{add.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 28px; background: #1B1A19; color: #FFFFFF; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; min-height: 48px; padding: 0 20px">В&nbsp;корзину&nbsp;· 2190&nbsp;₽</button><a data-dc-href="{{add.href}}" style="font-size: 14px; font-weight: 500; text-underline-offset: 4px; padding: 10px 0">Подробнее →</a></div>
 </div>
 <div class="qz-set" style="display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding: 24px 28px; background: #FFFFFF; border: 1px solid #1B1A19; color: #1B1A19"><div style="display: flex; flex-direction: column; gap: 8px"><div style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: #4A4846">[ Дуэт с&nbsp;подносом ]</div><div style="font-family: 'Forum', Georgia, serif; font-size: 26px; letter-spacing: 0.08em">{{set.names}}</div><div style="font-size: 15px; line-height: 1.5; color: #4A4846">{{set.calc}}</div></div><div class="qz-setr" style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap"><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><div style="display: flex; align-items: baseline; gap: 10px"><s style="font-size: 15px; color: #8C8A86">{{set.full}}</s><span style="font-family: 'Forum', Georgia, serif; font-size: 32px">{{set.price}}</span></div><span style="font-size: 13px; font-weight: 500">{{set.save}}</span></div><button type="button" class="btn" data-dc-onclick="{{set.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 28px; background: #1B1A19; color: #FFFFFF; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; min-height: 52px">Сет в&nbsp;корзину</button></div></div>
 <p class="qz-note" style="margin: 0; text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 20px; color: #4A4846">Аромат у&nbsp;всех формул один, поэтому их&nbsp;легко сочетать по&nbsp;зонам.</p>
@@ -271,10 +271,10 @@ h2{font-size:26px !important}
 <dl style="margin: 0; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px 24px; font-size: 14px; line-height: 1.6">
 <dt style="font-weight: 500">Зоны</dt><dd style="margin: 0; color: #4A4846">{{result.zones}}</dd>
 <dt style="font-weight: 500">Компоненты</dt><dd style="margin: 0; color: #4A4846">{{result.inci}}</dd>
-<dt style="font-weight: 500">Объём и&nbsp;цена</dt><dd style="margin: 0; color: #4A4846">100&nbsp;мл&nbsp;· 1890&nbsp;₽ <s style="color: #706D68">2190&nbsp;₽</s></dd>
+<dt style="font-weight: 500">Объём и&nbsp;цена</dt><dd style="margin: 0; color: #4A4846">100&nbsp;мл&nbsp;· 2190&nbsp;₽</dd>
 </dl>
 <div style="display: flex; gap: 16px; flex-wrap: wrap; padding-top: 8px">
-<button type="button" class="btn" data-dc-onclick="{{result.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; background: #1B1A19; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">В&nbsp;корзину&nbsp;· 1890&nbsp;₽</button>
+<button type="button" class="btn" data-dc-onclick="{{result.buy}}" style="border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; background: #1B1A19; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">В&nbsp;корзину&nbsp;· 2190&nbsp;₽</button>
 <a data-dc-href="{{result.href}}" class="btn-o" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 1px solid #1B1A19; color: #1B1A19; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">Подробнее о&nbsp;формуле</a>
 </div>
 <button type="button" data-dc-onclick="{{reset}}" style="align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; color: #1B1A19">Выбрать заново</button>
@@ -323,7 +323,7 @@ h2{font-size:26px !important}
 </div>
 <script type="text/plain" id="dc-script">
 var RDM = (function () {
-  var K = 'rdm-cart', PRICE = 1890, FULL_PRICE = 2190, FREE = 5000;
+  var K = 'rdm-cart', PRICE = 2190, FULL_PRICE = 2190, FREE = 5000;
   var P = {
     core: { name: 'CORE', tagline: 'Восстановление и комфорт', img: '/img/v2/core-pack-crop.jpg', color: '#EFEBE0', href: '/core' },
     recharge: { name: 'RECHARGE', tagline: 'Тонус и эластичность', img: '/img/v2/recharge-pack-crop.jpg', color: '#EDC6CC', href: '/recharge' },

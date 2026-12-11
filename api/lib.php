@@ -20,6 +20,7 @@ function cfg(): array {
         $c['promo_codes'] += [
             'SALUT10' => ['percent' => 10, 'until' => '2027-12-31'],
             'BLACKRDM' => ['percent' => 25, 'from' => '2026-11-23', 'until' => '2026-11-30'],
+            'VETER15' => ['percent' => 15, 'from' => '2026-12-14', 'until' => '2027-01-31'],
         ];
         $c += ['smtp' => ['host' => '', 'port' => 465, 'user' => '', 'pass' => '']];
         $c += ['trays' => [
