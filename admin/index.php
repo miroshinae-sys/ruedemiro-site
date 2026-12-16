@@ -110,12 +110,12 @@ foreach (glob($dir . '/RDM-*.json') ?: [] as $f) {
         'Трек СДЭК' => $fulfillment['tracking_number'] ?? '',
         'Письмо с треком' => $MAIL_ST[$tracking['state']] ?? $MAIL_ST['unknown'],
         'Обработка' => !fulfillment_has_delivery($o) ? '' : (!empty($fulfillment['shipped_at']) ? 'Отправлен / закрыт' : 'Открыт'),
+        'Мой комментарий' => $fulfillment['comment'] ?? '',
         'Оплачен' => dt($o['paid_at'] ?? ''),
         'Итого' => admin_rub($o['total'] ?? 0), 'К оплате картой' => admin_rub($o['to_pay'] ?? ($o['total'] ?? 0)),
         'Покупатель' => $cu['name'] ?? '', 'Телефон' => $cu['phone'] ?? '', 'Почта' => $cu['email'] ?? '', 'Telegram' => $cu['telegram'] ?? '',
         'Доставка' => trim(($dl['title'] ?? '') . ($where !== '' ? ': ' . $where : '')), 'Цена доставки' => isset($dl['price']) ? admin_rub($dl['price']) : '',
         'Состав' => implode('; ', $lines), 'Скидки' => implode('; ', $disc), 'Комментарий' => $o['comment'] ?? '',
-        '_admin_comment' => $fulfillment['comment'] ?? '',
     ];
 }
 usort($orders, function ($a, $b) { return strcmp($b['created'], $a['created']); });
@@ -172,10 +172,11 @@ if (!empty($_GET['csv'])) {
     header('Content-Disposition: attachment; filename="ruedemiro-' . $t . '-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, $cols, ';');
+    $exportCols = array_values(array_diff($cols, ['Мой комментарий']));
+    fputcsv($out, $exportCols, ';');
     foreach ($rows as $r) {
         $line = [];
-        foreach ($cols as $c) { $v = (string)($r[$c] ?? ''); if ($v !== '' && strpos('=+-@', $v[0]) !== false) $v = "'" . $v; $line[] = $v; }
+        foreach ($exportCols as $c) { $v = (string)($r[$c] ?? ''); if ($v !== '' && strpos('=+-@', $v[0]) !== false) $v = "'" . $v; $line[] = $v; }
         fputcsv($out, $line, ';');
     }
     exit;
@@ -204,7 +205,7 @@ button,.btn{min-height:40px;padding:0 16px;border:1px solid var(--ink);backgroun
 .wrap{margin:0 24px 24px;overflow:auto;border:1px solid var(--line);background:var(--card);max-height:calc(100vh - 230px)}
 table{border-collapse:collapse;min-width:100%}th,td{padding:8px 10px;border-bottom:1px solid #ECE8E1;text-align:left;vertical-align:top}
 th{position:sticky;top:0;background:var(--card);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line)}
-td{max-width:340px}td.n{white-space:nowrap}.st-paid{font-weight:600}.st-failed,.st-error{color:#9A2B2B}.empty{padding:24px;color:var(--muted)}
+td{max-width:340px}td.n{white-space:nowrap}td.admin-note{min-width:190px;max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere}.st-paid{font-weight:600}.st-failed,.st-error{color:#9A2B2B}.empty{padding:24px;color:var(--muted)}
 td a,.order-editor a{color:inherit;text-underline-offset:3px}
 .order-editor{max-width:680px;margin:0 24px 20px;padding:20px;border:1px solid var(--line);background:var(--card)}
 .order-editor h2{margin:0 0 6px;font-size:19px;font-weight:500}.order-editor p{margin:8px 0}
@@ -267,13 +268,14 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 </section>
 <?php elseif ($t === 'orders' && $requestedOrder !== ''): ?><div class="order-editor" role="status">Заказ не найден.</div><?php endif; ?>
 <div class="wrap"><?php if (!$rows): ?><div class="empty"><?= $q !== '' || $only !== '' ? 'Ничего не найдено.' : 'Пока пусто.' ?></div><?php else: ?>
-<table><thead><tr><?php foreach ($cols as $c): ?><th><?= e($c) ?></th><?php endforeach; ?></tr></thead><tbody>
-<?php foreach ($rows as $r): ?><tr><?php foreach ($cols as $c): $v = (string)($r[$c] ?? ''); ?><td class="<?= in_array($c, ['Дата', 'Номер', 'Итого', 'К оплате картой', 'Телефон', 'Код', 'Номинал', 'Остаток', 'Оплачен', 'Отправлен', 'Подписался', 'Подтвердил'], true) ? 'n' : '' ?><?= $c === 'Статус' && isset($r['_st']) ? ' st-' . e($r['_st']) : '' ?>"><?php
+<table><thead><tr><?php foreach ($cols as $c): ?><th><?= e($t === 'orders' && $c === 'Комментарий' ? 'Комментарий покупателя' : $c) ?></th><?php endforeach; ?></tr></thead><tbody>
+<?php foreach ($rows as $r): ?><tr><?php foreach ($cols as $c): $v = (string)($r[$c] ?? ''); ?><td class="<?= in_array($c, ['Дата', 'Номер', 'Итого', 'К оплате картой', 'Телефон', 'Код', 'Номинал', 'Остаток', 'Оплачен', 'Отправлен', 'Подписался', 'Подтвердил'], true) ? 'n' : '' ?><?= $c === 'Статус' && isset($r['_st']) ? ' st-' . e($r['_st']) : '' ?><?= $c === 'Мой комментарий' ? ' admin-note' : '' ?>"><?php
   if ($t === 'orders' && $c === 'Номер' && fulfillment_order_file($dir, $v)) {
       echo '<a href="' . e($link(['order' => $v])) . '#order-editor">' . e($v) . '</a>';
   }
   elseif ($c === 'Почта' || $c === 'Почта получателя' || $c === 'Почта покупателя') echo $v !== '' ? '<a href="mailto:' . e($v) . '">' . e($v) . '</a>' : '';
   elseif ($c === 'Телефон') echo $v !== '' ? '<a href="tel:' . e(preg_replace('/[^\d+]/', '', $v)) . '">' . e($v) . '</a>' : '';
+  elseif ($c === 'Мой комментарий') echo e($v === '' ? '—' : $v);
   else echo e($v); ?></td><?php endforeach; ?></tr>
 <?php endforeach; ?></tbody></table><?php endif; ?></div>
 </body></html>
