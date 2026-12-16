@@ -80,11 +80,20 @@ $notice = is_string($_GET['notice'] ?? null) ? $_GET['notice'] : '';
 
 $ORDER_ST = ['new' => 'ждёт оплаты', 'accepted' => 'принят, без онлайн-оплаты', 'paid' => 'оплачен', 'failed' => 'оплата не прошла', 'error' => 'ошибка банка'];
 
+$MAIL_ST = [
+    'sent' => 'Отправлено', 'failed' => 'Ошибка отправки', 'pending' => 'Статус уточняется',
+    'unknown' => 'Нет записи об отправке', 'unpaid' => 'Оплата не подтверждена',
+    'no-track' => 'Трек не указан', 'not-sent' => 'Не отправлено', 'na' => '—',
+];
+
 // --- заказы
+$mailLog = fulfillment_confirmation_log($dir . '/mail.log');
 $orders = [];
 foreach (glob($dir . '/RDM-*.json') ?: [] as $f) {
     $o = jread($f); if (!$o) continue;
     $fulfillment = fulfillment_read($f);
+    $confirmation = fulfillment_confirmation_status($o, $mailLog);
+    $tracking = fulfillment_tracking_status($o, $fulfillment);
     $dl = $o['delivery'] ?? []; $cu = $o['customer'] ?? [];
     $where = trim(($dl['city']['name'] ?? '') . ', ' . ($dl['pvz']['address'] ?? ($dl['pvzManual'] ?? '') ?: ($dl['address'] ?? '')), ', ');
     if (!empty($dl['pvz']['code'])) $where .= ' (' . $dl['pvz']['code'] . ')';
@@ -97,8 +106,10 @@ foreach (glob($dir . '/RDM-*.json') ?: [] as $f) {
         'created' => $o['created_at'] ?? '', 'Дата' => dt($o['created_at'] ?? ''), 'Номер' => $o['id'] ?? basename($f, '.json'),
         'Тип' => ($o['type'] ?? '') === 'cert' ? 'сертификат' : 'товары',
         'Статус' => $ORDER_ST[$o['status'] ?? ''] ?? ($o['status'] ?? ''), '_st' => $o['status'] ?? '',
-        'Отправка' => !fulfillment_has_delivery($o) ? '' : (!empty($fulfillment['shipped_at']) ? 'Отправлен' : 'Не отправлен'),
+        'Подтверждение оплаты' => $MAIL_ST[$confirmation['state']],
         'Трек СДЭК' => $fulfillment['tracking_number'] ?? '',
+        'Письмо с треком' => $MAIL_ST[$tracking['state']] ?? $MAIL_ST['unknown'],
+        'Обработка' => !fulfillment_has_delivery($o) ? '' : (!empty($fulfillment['shipped_at']) ? 'Отправлен / закрыт' : 'Открыт'),
         'Оплачен' => dt($o['paid_at'] ?? ''),
         'Итого' => admin_rub($o['total'] ?? 0), 'К оплате картой' => admin_rub($o['to_pay'] ?? ($o['total'] ?? 0)),
         'Покупатель' => $cu['name'] ?? '', 'Телефон' => $cu['phone'] ?? '', 'Почта' => $cu['email'] ?? '', 'Telegram' => $cu['telegram'] ?? '',
@@ -175,7 +186,8 @@ $paidSum = 0; foreach (glob($dir . '/RDM-*.json') ?: [] as $f) { $o = jread($f);
 $link = function (array $p) use ($t, $q, $only) { return '?' . http_build_query(array_filter(array_merge(['t' => $t, 'q' => $q, 'st' => $only], $p), function ($v) { return $v !== '' && $v !== null; })); };
 $fulfillment = $selectedOrder ? fulfillment_read($orderFile) : [];
 $selectedTrack = $fulfillment['tracking_number'] ?? '';
-$selectedMail = $fulfillment['mail'][$selectedTrack] ?? [];
+$selectedConfirmation = fulfillment_confirmation_status($selectedOrder, $mailLog);
+$selectedTracking = fulfillment_tracking_status($selectedOrder, $fulfillment);
 $hasDelivery = $selectedOrder && fulfillment_has_delivery($selectedOrder);
 $canSend = $hasDelivery && $template && filter_var($selectedOrder['customer']['email'] ?? '', FILTER_VALIDATE_EMAIL);
 ?><!doctype html>
@@ -200,6 +212,8 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 .order-editor label.check{display:flex;align-items:center;gap:8px}
 .order-editor input[type=text],.order-editor textarea{width:100%;padding:8px 10px;border:1px solid var(--line);font:inherit;color:var(--ink);background:var(--card)}
 .order-editor textarea{resize:vertical}.order-actions{display:flex;gap:8px;flex-wrap:wrap}
+.order-mail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0 0}.order-mail div{padding:10px 12px;border:1px solid var(--line);background:var(--bg)}
+.order-mail dd{margin:3px 0 0}.mail-sent{color:#315545}.mail-failed{color:#9A2B2B}.order-mail time{display:inline-block;margin-left:4px}
 .order-editor button[disabled]{opacity:.5;cursor:default}.notice{padding:9px 12px;background:var(--bg)}
 @media (max-width:600px){header,nav,form,.chips{padding-left:16px;padding-right:16px}.order-editor,.wrap{margin:0 16px 16px}.wrap{max-height:none}}
 </style></head><body>
@@ -215,6 +229,17 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 <section class="order-editor" id="order-editor" aria-labelledby="order-editor-title">
 <h2 id="order-editor-title">Заказ <?= e($requestedOrder) ?></h2>
 <p class="sub"><?= e($selectedOrder['customer']['name'] ?? '') ?> · <?= e($selectedOrder['customer']['email'] ?? '') ?></p>
+<dl class="order-mail">
+<?php foreach (['Подтверждение оплаты' => $selectedConfirmation, 'Письмо с треком' => $selectedTracking] as $label => $status): ?>
+<?php if ($status['state'] === 'na') continue; ?>
+<div>
+<dt class="sub"><?= e($label) ?></dt>
+<dd><strong class="mail-<?= e($status['state']) ?>"><?= e($MAIL_ST[$status['state']] ?? $MAIL_ST['unknown']) ?></strong>
+<?php if ($status['at']): ?><time class="sub" datetime="<?= e(is_int($status['at']) ? date('c', $status['at']) : $status['at']) ?>"><?= e(dt($status['at'])) ?></time><?php endif; ?>
+</dd>
+</div>
+<?php endforeach; ?>
+</dl>
 <?php if (isset($notices[$notice])): ?><p class="notice" role="status"><?= e($notices[$notice]) ?></p><?php endif; ?>
 <form method="post" action="<?= e('/admin/' . $link(['order' => $requestedOrder])) ?>#order-editor">
 <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
@@ -224,7 +249,7 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 <?php if ($selectedTrack !== ''): ?>
 <p class="sub"><a href="<?= e(fulfillment_tracking_url($selectedTrack)) ?>" target="_blank" rel="noopener noreferrer">Отследить в СДЭК ↗</a></p>
 <?php endif; ?>
-<label class="check"><input type="checkbox" name="shipped" value="1" <?= !empty($fulfillment['shipped_at']) ? 'checked' : '' ?>> Заказ отправлен</label>
+<label class="check"><input type="checkbox" name="shipped" value="1" <?= !empty($fulfillment['shipped_at']) ? 'checked' : '' ?>> Заказ отправлен / закрыт</label>
 <?php if (!empty($fulfillment['shipped_at'])): ?><div class="sub">Отмечен <?= e(dt($fulfillment['shipped_at'])) ?></div><?php endif; ?>
 <?php endif; ?>
 <label>Мой комментарий
@@ -232,15 +257,13 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 <span class="sub">Внутренняя заметка. Видна только в админке.</span></label>
 <div class="order-actions">
 <button type="submit" name="action" value="save">Сохранить</button>
-<?php if ($hasDelivery): ?><button type="submit" name="action" value="send" <?= $canSend ? '' : 'disabled' ?>>Отправить покупателю</button><?php endif; ?>
+<?php if ($hasDelivery): ?><button type="submit" name="action" value="send" <?= $canSend ? '' : 'disabled' ?>>Отправить письмо с треком</button><?php endif; ?>
 </div>
 <?php if ($hasDelivery && !$template): ?><div class="sub">Кнопка станет доступна после согласования письма.</div>
 <?php elseif ($hasDelivery && !$canSend): ?><div class="sub">В заказе нет корректного e-mail покупателя.</div><?php endif; ?>
-<?php if (($selectedMail['status'] ?? '') === 'sent'): ?><div class="sub">Письмо с этим трек-номером отправлено <?= e(dt($selectedMail['at'])) ?></div>
-<?php elseif (($selectedMail['status'] ?? '') === 'pending'): ?><div class="sub">Статус отправки письма с этим треком ещё не подтверждён.</div>
-<?php elseif (($selectedMail['status'] ?? '') === 'failed'): ?><div class="sub">Последняя отправка письма не удалась.</div><?php endif; ?>
+
 </form>
-<p><a href="<?= e($link([])) ?>">Закрыть заказ</a></p>
+<p><a href="<?= e($link([])) ?>">Вернуться к списку заказов</a></p>
 </section>
 <?php elseif ($t === 'orders' && $requestedOrder !== ''): ?><div class="order-editor" role="status">Заказ не найден.</div><?php endif; ?>
 <div class="wrap"><?php if (!$rows): ?><div class="empty"><?= $q !== '' || $only !== '' ? 'Ничего не найдено.' : 'Пока пусто.' ?></div><?php else: ?>

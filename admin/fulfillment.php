@@ -11,6 +11,55 @@ function fulfillment_has_delivery(array $order): bool {
         && in_array($order['delivery']['method'] ?? '', ['cdek_pvz', 'cdek_courier'], true);
 }
 
+// Читаем журнал один раз для списка заказов. В нём есть и предыдущий формат писем.
+function fulfillment_confirmation_log(string $file): array {
+    $stream = @fopen($file, 'r');
+    if (!$stream) return [];
+    $result = [];
+    try {
+        while (($line = fgets($stream)) !== false) {
+            $pattern = '/\A(\S+) (OK|FAIL) +.* → (\S+) · (?:Заказ (RDM-[0-9]{6}-[0-9]{4}) · оплата получена|RUE DE MIRÓ — заказ (RDM-[0-9]{6}-[0-9]{4}))\r?\n?\z/u';
+            if (!preg_match($pattern, $line, $match)) continue;
+            $time = strtotime($match[1]);
+            if ($time === false) continue;
+            $id = $match[4] ?: $match[5];
+            $format = $match[4] === '' ? 'legacy' : 'paid';
+            $address = strtolower($match[3]);
+            $state = $match[2] === 'OK' ? 'sent' : 'failed';
+            $latest = $result[$id][$address][$format][$state] ?? 0;
+            if ($time >= $latest) $result[$id][$address][$format][$state] = $time;
+        }
+    } finally {
+        fclose($stream);
+    }
+    return $result;
+}
+
+function fulfillment_confirmation_status(array $order, array $log): array {
+    if (($order['type'] ?? 'goods') !== 'goods') return ['state' => 'na', 'at' => null];
+    if (($order['status'] ?? '') !== 'paid') return ['state' => 'unpaid', 'at' => null];
+
+    $address = strtolower(trim((string)($order['customer']['email'] ?? '')));
+    $events = $log[$order['id'] ?? ''][$address] ?? [];
+    $paidAt = strtotime((string)($order['paid_at'] ?? ''));
+    foreach (['sent', 'failed'] as $state) {
+        $current = $events['paid'][$state] ?? 0;
+        $legacy = $events['legacy'][$state] ?? 0;
+        // Старое письмо с таким же заголовком могло быть отправлено до оплаты.
+        if ($paidAt !== false && $legacy >= $paidAt) $current = max($current, $legacy);
+        if ($current > 0) return ['state' => $state, 'at' => $current];
+    }
+    return ['state' => 'unknown', 'at' => null];
+}
+
+function fulfillment_tracking_status(array $order, array $data): array {
+    if (!fulfillment_has_delivery($order)) return ['state' => 'na', 'at' => null];
+    $track = (string)($data['tracking_number'] ?? '');
+    if ($track === '') return ['state' => 'no-track', 'at' => null];
+    $mail = $data['mail'][$track] ?? [];
+    return ['state' => $mail['status'] ?? 'not-sent', 'at' => $mail['at'] ?? null];
+}
+
 function fulfillment_data_path(string $orderFile): string {
     return dirname($orderFile) . '/admin-' . basename($orderFile);
 }
