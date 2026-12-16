@@ -128,8 +128,9 @@ function fulfillment_mail(array $order, string $track, array $template): bool {
 }
 
 function fulfillment_update(string $orderFile, array $order, array $input, string $action, ?array $template): string {
-    $delivery = fulfillment_has_delivery($order);
-    $trackInput = $input['tracking_number'] ?? '';
+    $noteOnly = $action === 'save-note';
+    $delivery = !$noteOnly && fulfillment_has_delivery($order);
+    $trackInput = $noteOnly ? '' : ($input['tracking_number'] ?? '');
     $comment = $input['admin_comment'] ?? '';
     if (!is_string($trackInput) || !is_string($comment) || !mb_check_encoding($comment, 'UTF-8')) return 'invalid';
     $track = preg_replace('/[\s\x{00a0}\x{202f}]+/u', '', $trackInput);

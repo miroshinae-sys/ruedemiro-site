@@ -26,9 +26,11 @@ $orderFile = fulfillment_order_file($dir, $requestedOrder);
 $selectedOrder = $orderFile ? jread($orderFile) : [];
 if (($selectedOrder['id'] ?? '') !== $requestedOrder) $selectedOrder = [];
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$tab = is_string($_GET['t'] ?? null) ? $_GET['t'] : '';
+$orderList = empty($_GET['csv']) && !in_array($tab, ['certs', 'subs'], true);
 $csrf = '';
 $template = null;
-if ($requestMethod === 'POST' || $selectedOrder) {
+if ($requestMethod === 'POST' || $selectedOrder || $orderList) {
     session_name('rdm_order_admin');
     session_start(['cookie_path' => '/admin/', 'cookie_secure' => true, 'cookie_httponly' => true,
         'cookie_samesite' => 'Strict', 'use_strict_mode' => 1]);
@@ -37,7 +39,7 @@ if ($requestMethod === 'POST' || $selectedOrder) {
     }
     $csrf = $_SESSION['csrf'] ?? '';
     session_write_close();
-    $template = fulfillment_template();
+    if ($selectedOrder) $template = fulfillment_template();
 }
 if ($requestMethod === 'POST') {
     $submittedToken = $_POST['csrf'] ?? null;
@@ -46,25 +48,39 @@ if ($requestMethod === 'POST') {
         exit('Обновите страницу заказа и попробуйте ещё раз.');
     }
     $action = $_POST['action'] ?? '';
-    if (!$selectedOrder || !in_array($action, ['save', 'send'], true)) {
+    $noteOnly = $action === 'save-note';
+    $targetId = $requestedOrder;
+    $targetFile = $orderFile;
+    $targetOrder = $selectedOrder;
+    if ($noteOnly) {
+        $targetId = is_string($_POST['note_order'] ?? null) ? $_POST['note_order'] : '';
+        $targetFile = fulfillment_order_file($dir, $targetId);
+        $targetOrder = $targetFile ? jread($targetFile) : [];
+    }
+    if (!$targetOrder || ($targetOrder['id'] ?? '') !== $targetId
+        || !in_array($action, ['save', 'send', 'save-note'], true)) {
         http_response_code(400);
         exit('Не удалось определить заказ или действие.');
     }
     try {
-        $notice = fulfillment_update($orderFile, $selectedOrder, $_POST, $action, $template);
+        $notice = fulfillment_update($targetFile, $targetOrder, $_POST, $action, $template);
     } catch (Throwable $err) {
-        error_log('[RDM admin] ' . $requestedOrder . ': ' . $err->getMessage());
+        error_log('[RDM admin] ' . $targetId . ': ' . $err->getMessage());
         $notice = 'error';
     }
-    $returnQuery = ['order' => $requestedOrder, 'notice' => $notice];
+    $returnQuery = $noteOnly
+        ? ['t' => 'orders', 'note' => $targetId, 'notice' => $notice === 'saved' ? 'note-saved' : $notice]
+        : ['order' => $targetId, 'notice' => $notice];
+    $anchor = $noteOnly ? '#note-' . $targetId : '#order-editor';
     foreach (['q', 'st'] as $name) {
         if (is_string($_GET[$name] ?? null) && $_GET[$name] !== '') $returnQuery[$name] = $_GET[$name];
     }
-    header('Location: /admin/?' . http_build_query($returnQuery) . '#order-editor', true, 303);
+    header('Location: /admin/?' . http_build_query($returnQuery) . $anchor, true, 303);
     exit;
 }
 $notices = [
     'saved' => 'Изменения сохранены.',
+    'note-saved' => 'Комментарий сохранён.',
     'sent' => 'Письмо с трек-номером отправлено покупателю.',
     'already-sent' => 'Изменения сохранены. Этот трек-номер уже отправлен покупателю.',
     'mail-pending' => 'Изменения сохранены. Статус предыдущей отправки письма ещё не подтверждён.',
@@ -77,6 +93,7 @@ $notices = [
     'error' => 'Действие не завершилось. Обновите страницу и проверьте данные заказа.',
 ];
 $notice = is_string($_GET['notice'] ?? null) ? $_GET['notice'] : '';
+$notedOrder = is_string($_GET['note'] ?? null) ? $_GET['note'] : '';
 
 $ORDER_ST = ['new' => 'ждёт оплаты', 'accepted' => 'принят, без онлайн-оплаты', 'paid' => 'оплачен', 'failed' => 'оплата не прошла', 'error' => 'ошибка банка'];
 
@@ -151,7 +168,6 @@ usort($subs, function ($a, $b) { return strcmp($b['created'], $a['created']); })
 
 // --- вкладка, поиск, фильтр
 $tabs = ['orders' => ['Заказы', $orders], 'certs' => ['Сертификаты', $certs], 'subs' => ['Подписчики', $subs]];
-$tab = is_string($_GET['t'] ?? null) ? $_GET['t'] : '';
 $t = isset($tabs[$tab]) ? $tab : 'orders';
 $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $only = is_string($_GET['st'] ?? null) ? $_GET['st'] : '';
@@ -205,7 +221,14 @@ button,.btn{min-height:40px;padding:0 16px;border:1px solid var(--ink);backgroun
 .wrap{margin:0 24px 24px;overflow:auto;border:1px solid var(--line);background:var(--card);max-height:calc(100vh - 230px)}
 table{border-collapse:collapse;min-width:100%}th,td{padding:8px 10px;border-bottom:1px solid #ECE8E1;text-align:left;vertical-align:top}
 th{position:sticky;top:0;background:var(--card);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line)}
-td{max-width:340px}td.n{white-space:nowrap}td.admin-note{min-width:190px;max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere}.st-paid{font-weight:600}.st-failed,.st-error{color:#9A2B2B}.empty{padding:24px;color:var(--muted)}
+td{max-width:340px}td.n{white-space:nowrap}td.admin-note{min-width:210px;max-width:300px;overflow-wrap:anywhere}
+.inline-note summary{list-style:none;cursor:pointer}.inline-note summary::-webkit-details-marker{display:none}
+.inline-note .note-text{display:block;white-space:pre-wrap}
+.inline-note .note-action{display:inline-block;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.inline-note form{margin-top:5px;padding:0;display:grid;gap:6px;align-items:start}
+.inline-note textarea{width:100%;padding:6px 8px;border:1px solid var(--line);font:inherit;resize:vertical}
+.inline-note button{justify-self:start;min-height:32px;padding:0 10px;letter-spacing:.04em}
+.note-result{margin:4px 0 0;font-size:12px;color:var(--muted)}.st-paid{font-weight:600}.st-failed,.st-error{color:#9A2B2B}.empty{padding:24px;color:var(--muted)}
 td a,.order-editor a{color:inherit;text-underline-offset:3px}
 .order-editor{max-width:680px;margin:0 24px 20px;padding:20px;border:1px solid var(--line);background:var(--card)}
 .order-editor h2{margin:0 0 6px;font-size:19px;font-weight:500}.order-editor p{margin:8px 0}
@@ -241,7 +264,7 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 </div>
 <?php endforeach; ?>
 </dl>
-<?php if (isset($notices[$notice])): ?><p class="notice" role="status"><?= e($notices[$notice]) ?></p><?php endif; ?>
+<?php if ($notedOrder === '' && isset($notices[$notice])): ?><p class="notice" role="status"><?= e($notices[$notice]) ?></p><?php endif; ?>
 <form method="post" action="<?= e('/admin/' . $link(['order' => $requestedOrder])) ?>#order-editor">
 <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
 <?php if ($hasDelivery): ?>
@@ -267,6 +290,9 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
 <p><a href="<?= e($link([])) ?>">Вернуться к списку заказов</a></p>
 </section>
 <?php elseif ($t === 'orders' && $requestedOrder !== ''): ?><div class="order-editor" role="status">Заказ не найден.</div><?php endif; ?>
+<?php if ($t === 'orders' && $notedOrder !== '' && isset($notices[$notice]) && !in_array($notedOrder, array_column($rows, 'Номер'), true)): ?>
+<div class="order-editor" role="status"><?= e($notices[$notice]) ?></div>
+<?php endif; ?>
 <div class="wrap"><?php if (!$rows): ?><div class="empty"><?= $q !== '' || $only !== '' ? 'Ничего не найдено.' : 'Пока пусто.' ?></div><?php else: ?>
 <table><thead><tr><?php foreach ($cols as $c): ?><th><?= e($t === 'orders' && $c === 'Комментарий' ? 'Комментарий покупателя' : $c) ?></th><?php endforeach; ?></tr></thead><tbody>
 <?php foreach ($rows as $r): ?><tr><?php foreach ($cols as $c): $v = (string)($r[$c] ?? ''); ?><td class="<?= in_array($c, ['Дата', 'Номер', 'Итого', 'К оплате картой', 'Телефон', 'Код', 'Номинал', 'Остаток', 'Оплачен', 'Отправлен', 'Подписался', 'Подтвердил'], true) ? 'n' : '' ?><?= $c === 'Статус' && isset($r['_st']) ? ' st-' . e($r['_st']) : '' ?><?= $c === 'Мой комментарий' ? ' admin-note' : '' ?>"><?php
@@ -275,7 +301,28 @@ td a,.order-editor a{color:inherit;text-underline-offset:3px}
   }
   elseif ($c === 'Почта' || $c === 'Почта получателя' || $c === 'Почта покупателя') echo $v !== '' ? '<a href="mailto:' . e($v) . '">' . e($v) . '</a>' : '';
   elseif ($c === 'Телефон') echo $v !== '' ? '<a href="tel:' . e(preg_replace('/[^\d+]/', '', $v)) . '">' . e($v) . '</a>' : '';
-  elseif ($c === 'Мой комментарий') echo e($v === '' ? '—' : $v);
+  elseif ($c === 'Мой комментарий') {
+      $rowId = (string)($r['Номер'] ?? '');
+      if (!fulfillment_order_file($dir, $rowId)) {
+          echo e($v);
+      } else {
+          $showResult = $notedOrder === $rowId && isset($notices[$notice]);
+          ?>
+<details class="inline-note" id="note-<?= e($rowId) ?>"<?= $showResult && $notice !== 'note-saved' ? ' open' : '' ?>>
+<summary><?php if ($v !== ''): ?><span class="note-text"><?= e($v) ?></span><?php endif; ?>
+<span class="note-action"><?= $v === '' ? 'Добавить комментарий' : 'Редактировать' ?></span></summary>
+<form method="post" action="<?= e('/admin/' . $link([])) ?>">
+<input type="hidden" name="action" value="save-note">
+<input type="hidden" name="note_order" value="<?= e($rowId) ?>">
+<input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+<textarea name="admin_comment" maxlength="2000" rows="3" aria-label="Мой комментарий к заказу <?= e($rowId) ?>"><?= e($v) ?></textarea>
+<button type="submit">Сохранить</button>
+</form>
+</details>
+<?php if ($showResult): ?><p class="note-result" role="status"><?= e($notices[$notice]) ?></p><?php endif; ?>
+          <?php
+      }
+  }
   else echo e($v); ?></td><?php endforeach; ?></tr>
 <?php endforeach; ?></tbody></table><?php endif; ?></div>
 </body></html>
