@@ -49,18 +49,39 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 .h1x{font-size:40px !important}
 .h2x{font-size:30px !important}
 }
-@media (max-width:900px){.adv{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.adv>div{border-left:0 !important;padding:18px 12px 18px 0 !important}.pr .btn{width:100%}}
+@media (max-width:900px){.pr .btn{width:100%}}
 @media (max-width:520px){.c4{grid-template-columns:minmax(0,1fr) !important}}
 .mnav{display:none;position:static}@media (max-width:420px){header .px{gap:12px !important}header a,header summary{font-size:12px !important}}.mnav summary{list-style:none;cursor:pointer}.mnav summary::-webkit-details-marker{display:none}
 @media (max-width:900px){.mnav{display:block}header{position:sticky}}
 .seal{animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.seal{animation:none}}
-.life{scrollbar-width:none}@media (max-width:900px){.hero-fig{order:-1;aspect-ratio:16 / 10 !important;max-height:none !important;min-height:0 !important}.hero-sec{padding-top:16px !important}.hero-sec .g{gap:20px !important}.hero-txt{gap:14px !important}.hero-txt h1{font-size:32px !important}.hero-txt p{font-size:19px !important}}@media (max-width:900px){.rv{flex-basis:86% !important;grid-template-columns:minmax(0,1fr) !important;min-height:0 !important}.rv>div:first-child{aspect-ratio:4 / 3}}.life::-webkit-scrollbar{display:none}
+.life{scrollbar-width:none}@media (max-width:900px){.hero-fig{order:-1;aspect-ratio:4 / 3 !important;max-height:none !important;min-height:0 !important}.hero-sec{padding-top:16px !important}.hero-sec .g{gap:20px !important}.hero-txt{gap:14px !important}.hero-txt h1{font-size:32px !important}.hero-txt p{font-size:19px !important}}@media (max-width:900px){.rv{flex-basis:86% !important;grid-template-columns:minmax(0,1fr) !important;min-height:0 !important}.rv>div:first-child{aspect-ratio:4 / 3}}.life::-webkit-scrollbar{display:none}
 
 @media (max-width:900px){#aroma .g>div{grid-column:1 / -1 !important}#aroma .ar-row{width:100% !important}}
 
 .blackrdm-top{padding:10px 20px;margin:0;background:#1B1A19;color:#FFF;text-align:center;font:400 13px/1.5 'IBM Plex Mono',monospace}
 .blackrdm-top strong{margin-right:.5em;white-space:nowrap;letter-spacing:.06em;font-weight:500}
 .hero-grid{position:relative}
+.hero-gallery-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.hero-gallery-track::-webkit-scrollbar{display:none}
+.hero-gallery-slide{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.hero-fig:not([data-ready]) .hero-gallery-slide:not(:first-child){display:none}
+.hero-gallery-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-gallery-controls{position:absolute;inset:auto 0 0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;color:#1B1A19;background:#F6F4F0;border-top:1px solid #D6D2CB}
+.hero-gallery-controls[hidden]{display:none}
+.hero-gallery-controls button{appearance:none;display:inline-grid;place-items:center;min-height:44px;background:transparent;color:inherit;border:0;cursor:pointer}
+.hero-gallery-controls button:hover{background:#ECE8E1}
+.hero-gallery-controls button:focus-visible{outline:2px solid #1B1A19;outline-offset:-3px}
+.hero-gallery-count{white-space:nowrap;font:400 12px/1 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.hero-gallery-pages,.hero-gallery-actions{display:flex;align-items:center}
+.hero-gallery-pages button{width:26px;padding:0 3px}
+.hero-gallery-pages button::before{content:'';width:100%;height:2px;background:#A8A29A}
+.hero-gallery-pages button[aria-current]::before{background:#1B1A19;height:3px}
+.hero-gallery-actions button{width:44px;font:400 21px/1 'IBM Plex Mono',monospace}
+.hero-gallery-actions [data-gallery-play]{font-size:14px}
+.hero-gallery-actions [data-gallery-play]::before{content:'▶'}
+.hero-gallery-actions [data-gallery-play][data-playing="true"]::before{content:'Ⅱ'}
+.hero-fig[data-ready] .hero-gallery-track{bottom:45px}
+@media (max-width:380px){.hero-gallery-controls{padding:0 6px;gap:4px}.hero-gallery-pages button{width:19px}}
 .blackrdm-lockup{position:absolute;z-index:1;top:3px;left:50%;transform:translateX(-50%);width:max-content;max-width:100%;text-align:center;color:#1B1A19;pointer-events:none}
 .blackrdm-heading{margin:0;font:400 clamp(33px,3.8vw,54px)/1 'Forum',Georgia,serif}
 .blackrdm-code{margin:4px 0 0;font:400 clamp(13px,1.35vw,22px)/1.25 'IBM Plex Mono',monospace;white-space:nowrap}
@@ -122,7 +143,7 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 </div>
 </header>
 
-<!-- 1. первый экран: текст слева, фото справа -->
+<!-- 1. первый экран: текст и фотокарусель -->
 <section class="py hero-sec" id="rdm-home-hero" style="padding: 40px 0 56px">
 <div class="px" style="max-width: 1280px; margin: 0 auto; padding: 0 40px; display: flex; flex-direction: column; gap: 32px">
 <div class="g hero-grid" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px; align-items: center">
@@ -138,8 +159,49 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 <div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="/#catalog" class="btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 28px; background: #1B1A19; color: #FFFFFF; border: 0; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; cursor: pointer">Выбрать масло</a><a href="/quiz" class="btn-o" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 28px; background: transparent; color: #1B1A19; border: 1px solid #1B1A19; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; cursor: pointer">Подбор&nbsp;· 30&nbsp;сек</a></div>
 <div style="display: flex; gap: 12px 28px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid #1B1A19; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.04em"><span>2190&nbsp;₽&nbsp;· 100&nbsp;МЛ</span><span>НАБОРЫ С&nbsp;ПОДНОСОМ&nbsp;— ОТ&nbsp;3990&nbsp;₽</span><span>ДОСТАВКА В&nbsp;ПВЗ СДЭК&nbsp;— 0&nbsp;₽</span></div>
 </div>
-<figure class="hero-fig" style="grid-column: 7 / span 6; margin: 0; position: relative; aspect-ratio: 1 / 1; max-height: calc(100vh - 170px); min-height: 420px; width: 100%; overflow: hidden; background: #ECE8E1">
-<img src="/img/v2/hero-bottles.jpg" alt="Флаконы пяти масел RUE DE MIRÓ на белом столе в солнечном свете" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block">
+<figure class="hero-fig" data-home-gallery role="region" aria-roledescription="карусель" aria-label="Фотогалерея RUE DE MIRÓ" style="grid-column: 7 / span 6; margin: 0; position: relative; aspect-ratio: 1 / 1; max-height: calc(100vh - 170px); min-height: 420px; width: 100%; overflow: hidden; background: #ECE8E1">
+  <div class="hero-gallery-track">
+    <div class="hero-gallery-slide" role="group" aria-label="Фото 1 из 5" aria-hidden="false">
+      <img src="/img/home-gallery/winter-tray-1280.webp" srcset="/img/home-gallery/winter-tray-640.webp 640w, /img/home-gallery/winter-tray-1280.webp 1280w"
+        sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1280px) calc(50vw - 60px), 580px"
+        width="1280" height="1600" alt="Три флакона сухих масел RUE DE MIRÓ на стальном подносе в снегу" style="object-position:50% 91%" fetchpriority="high">
+    </div>
+    <div class="hero-gallery-slide" role="group" aria-label="Фото 2 из 5" aria-hidden="true">
+      <img data-src="/img/home-gallery/dropper-1280.webp" data-srcset="/img/home-gallery/dropper-640.webp 640w, /img/home-gallery/dropper-1280.webp 1280w"
+        sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1280px) calc(50vw - 60px), 580px"
+        width="1280" height="1600" alt="Рука открывает флакон сухого масла RUE DE MIRÓ с пипеткой" style="object-position:50% 56%" decoding="async">
+    </div>
+    <div class="hero-gallery-slide" role="group" aria-label="Фото 3 из 5" aria-hidden="true">
+      <img data-src="/img/home-gallery/gift-box-1280.webp" data-srcset="/img/home-gallery/gift-box-640.webp 640w, /img/home-gallery/gift-box-1280.webp 1280w"
+        sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1280px) calc(50vw - 60px), 580px"
+        width="1280" height="1600" alt="Сухие масла RUE DE MIRÓ и открытка в подарочной коробке" style="object-position:50% 66%" decoding="async">
+    </div>
+    <div class="hero-gallery-slide" role="group" aria-label="Фото 4 из 5" aria-hidden="true">
+      <img data-src="/img/home-gallery/oil-in-hand-1280.webp" data-srcset="/img/home-gallery/oil-in-hand-640.webp 640w, /img/home-gallery/oil-in-hand-1280.webp 1280w"
+        sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1280px) calc(50vw - 60px), 580px"
+        width="1280" height="1600" alt="Флакон сухого масла RUE DE MIRÓ в руках" style="object-position:55% 61%" decoding="async">
+    </div>
+    <div class="hero-gallery-slide" role="group" aria-label="Фото 5 из 5" aria-hidden="true">
+      <img data-src="/img/home-gallery/packing-1280.webp" data-srcset="/img/home-gallery/packing-640.webp 640w, /img/home-gallery/packing-1280.webp 1280w"
+        sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1280px) calc(50vw - 60px), 580px"
+        width="1280" height="1600" alt="Фирменная упаковка, три масла и стальной поднос RUE DE MIRÓ" style="object-position:50% 85%" decoding="async">
+    </div>
+  </div>
+  <figcaption class="hero-gallery-controls" hidden>
+    <span class="hero-gallery-count">01 / 05</span>
+    <div class="hero-gallery-pages" role="group" aria-label="Выбрать фото">
+      <button type="button" data-slide="0" aria-label="Фото 1 из 5" aria-current="true"></button>
+      <button type="button" data-slide="1" aria-label="Фото 2 из 5"></button>
+      <button type="button" data-slide="2" aria-label="Фото 3 из 5"></button>
+      <button type="button" data-slide="3" aria-label="Фото 4 из 5"></button>
+      <button type="button" data-slide="4" aria-label="Фото 5 из 5"></button>
+    </div>
+    <div class="hero-gallery-actions" role="group" aria-label="Листать фото">
+      <button type="button" data-gallery-prev aria-label="Предыдущее фото">←</button>
+      <button type="button" data-gallery-next aria-label="Следующее фото">→</button>
+      <button type="button" data-gallery-play aria-label="Остановить автолистание"></button>
+    </div>
+  </figcaption>
 </figure>
 </div>
 </div>
@@ -171,15 +233,7 @@ a{color:#1B1A19}a:hover{color:#4A4846}
     window.addEventListener('pageshow', updateHero);
   })();
 </script>
-<!-- 2. преимущества -->
-<section style="border-top: 1px solid #1B1A19; border-bottom: 1px solid #1B1A19; background: #F6F4F0">
-<div class="px adv" style="max-width: 1280px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
-<div style="padding: 24px 20px 24px 0; display: flex; flex-direction: column; gap: 8px"><span style="font-family: 'Forum', 'Optima', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1">100&nbsp;мл</span><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.5; letter-spacing: 0.04em">ЭЛЕГАНТНЫЙ СТЕКЛЯННЫЙ ФЛАКОН&nbsp;— ЧАСТЬ ИНТЕРЬЕРА И&nbsp;ИДЕАЛЬНЫЙ ПОДАРОК</span></div>
-<div style="padding: 24px 20px; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid #D6D2CB"><span style="font-family: 'Forum', 'Optima', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1">5′</span><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.5; letter-spacing: 0.04em">КОЖА МЯГКАЯ И&nbsp;СИЯЕТ С&nbsp;ПЕРВОГО НАНЕСЕНИЯ, БЕЗ&nbsp;ЖИРНОЙ ПЛЁНКИ</span></div>
-<div style="padding: 24px 20px; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid #D6D2CB"><span style="font-family: 'Forum', 'Optima', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1">1</span><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.5; letter-spacing: 0.04em">ТЁПЛЫЙ ДРЕВЕСНЫЙ АРОМАТ БЛИЗКО К&nbsp;КОЖЕ: МОЖЖЕВЕЛЬНИК, МУСКАТНЫЙ ОРЕХ, КОРИАНДР, ВАНИЛЬ, АМБЕРВУД, БЕЛЫЙ МУСКУС</span></div>
-<div style="padding: 24px 0 24px 20px; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid #D6D2CB"><span style="font-family: 'Forum', 'Optima', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1">0</span><span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.5; letter-spacing: 0.04em">СИЛИКОНОВ, МИНЕРАЛЬНЫХ МАСЕЛ И&nbsp;КОНСЕРВАНТОВ&nbsp;— РАСТИТЕЛЬНЫЕ МАСЛА И&nbsp;ЭКСТРАКТЫ</span></div>
-</div>
-</section>
+<script src="/js/home-gallery.js" defer></script>
 
 <!-- 3. каталог с вкладками -->
 <section id="catalog" class="py" style="padding: 104px 0">
@@ -323,6 +377,7 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 <h2 class="h2x" style="margin: 0; font-family: 'Forum', 'Optima', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.05; letter-spacing: 0.04em">МАСЛО, КОТОРОЕ ВПИТЫВАЕТСЯ КАК&nbsp;СЫВОРОТКА</h2>
 <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4A4846">Обычное масло для&nbsp;тела&nbsp;— это&nbsp;100% растительные масла. Кожа просто не&nbsp;может впитать столько масла целиком, поэтому излишек остаётся на&nbsp;поверхности жирной плёнкой и&nbsp;пачкает одежду.</p>
 <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4A4846">В&nbsp;сухом масле растительные масла соединены с&nbsp;лёгкими эмолентами&nbsp;— например, каприловыми триглицеридами и&nbsp;скваланом. Они быстро впитываются и&nbsp;уводят масло в&nbsp;кожу: она получает питание, а&nbsp;на&nbsp;поверхности остаётся только сатиновый финиш.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.55; color: #4A4846">Без силиконов, минеральных масел и&nbsp;консервантов.</p>
 <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid #1B1A19; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.03em">
 <span style="padding: 12px 0; border-bottom: 1px solid #1B1A19; color: #4A4846"></span><span style="padding: 12px 0; border-bottom: 1px solid #1B1A19; color: #4A4846">ОБЫЧНОЕ МАСЛО</span><span style="padding: 12px 0; border-bottom: 1px solid #1B1A19">СУХОЕ МАСЛО</span>
 <span style="padding: 12px 0; border-bottom: 1px solid #D6D2CB">СОСТАВ</span><span style="padding: 12px 0; border-bottom: 1px solid #D6D2CB; color: #4A4846">100% МАСЛА</span><span style="padding: 12px 0; border-bottom: 1px solid #D6D2CB">МАСЛА + ЛЁГКИЕ ЭМОЛЕНТЫ</span>
