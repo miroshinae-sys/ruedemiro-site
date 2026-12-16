@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · RUE DE MIRÓ</title>
+<style>
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-1.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Forum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-3.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Forum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-4.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-5.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-6.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-7.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url({{asset_base}}/font-8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url({{asset_base}}/font-7.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url({{asset_base}}/font-8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@media only screen and (max-width: 560px) {
+  .outer { padding: 12px 10px !important; }
+  .inset { padding-left: 21px !important; padding-right: 21px !important; }
+  .headline { font-size: 41px !important; }
+  .brand-img { width: 130px !important; height: auto !important; }
+  .ship-card, .summary { padding: 15px !important; }
+  .ship-data, .ship-action { display: block !important; width: auto !important; }
+  .ship-action { padding: 14px 0 0 !important; }
+  .button { display: block !important; text-align: center !important; }
+  .footer-links a { display: block !important; margin: 0 0 4px !important; }
+}
+</style>
+</head>
+<body style="margin:0;background:#EAE7E1;color:#1B1A19;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">{{preheader}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#EAE7E1">
+<tr><td class="outer" align="center" style="padding:30px 16px">
+<!--[if mso]><table role="presentation" align="center" width="580" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table id="mail-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;border-collapse:separate;background:#F6F4F0;border:1px solid #D6D2CB">
+<tr><td class="inset" style="padding:26px 37px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #BEB8AF">
+<tr>
+<td style="padding:0 12px 18px 0;vertical-align:middle">
+<a href="https://ruedemiro.com/" style="display:inline-block;text-decoration:none"><img src="{{logo}}" class="brand-img" width="155" alt="RUE DE MIRÓ" style="display:block;width:155px;height:auto;border:0"></a>
+</td>
+<td align="right" style="padding:0 0 18px;vertical-align:middle;font:11px/1.35 'IBM Plex Mono','Courier New',monospace;color:#4A4846;white-space:nowrap">№ {{order_id}}</td>
+</tr>
+</table>
+</td></tr>
+<tr><td class="inset" style="padding:24px 37px 0">
+<h1 class="headline" style="margin:0 0 15px;font:normal 48px/1 Forum,Georgia,serif;letter-spacing:-0.025em">{{heading}}</h1>
+<p style="margin:0 0 7px;font:500 15px/1.6 Montserrat,Arial,sans-serif">{{greeting}}</p>
+<p style="margin:0;font:15px/1.6 Montserrat,Arial,sans-serif">{{intro}}</p>
+</td></tr>
+{{details}}
+<tr><td class="inset" style="padding:23px 37px 0">
+<img class="hero" src="{{photo}}" width="504" height="272" alt="{{photo_alt}}" style="display:block;width:100%;max-width:504px;height:auto;border:0">
+</td></tr>
+<tr><td class="inset" style="padding:22px 37px 22px">
+<p style="margin:0 0 15px;font:13px/1.65 Montserrat,Arial,sans-serif">Если у вас есть вопросы о заказе, ответьте на это письмо или напишите нам в Telegram <a href="https://t.me/ruedemiro_salut" style="color:#1B1A19;text-decoration:underline;text-underline-offset:3px">@ruedemiro_salut</a>.</p>
+<p style="margin:0;font:italic 400 21px/1 'Cormorant Garamond',Georgia,serif">С теплом,</p>
+<p style="margin:5px 0 0;font:500 11px/1.4 Montserrat,Arial,sans-serif;letter-spacing:.14em">RUE DE MIRÓ</p>
+</td></tr>
+<tr><td class="inset" style="padding:0 37px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #BEB8AF">
+<tr>
+<td class="footer-links" style="padding:13px 10px 0 0;vertical-align:middle;color:#4A4846;font:12px/1.6 Montserrat,Arial,sans-serif">
+<a href="mailto:salut@ruedemiro.com" style="display:inline-block;margin-right:15px;color:#4A4846;text-decoration:underline;text-underline-offset:3px">salut@ruedemiro.com</a>
+<a href="https://ruedemiro.com/" style="color:#4A4846;text-decoration:underline;text-underline-offset:3px">ruedemiro.com</a>
+</td>
+<td align="right" style="padding:13px 0 0;vertical-align:middle">
+<img src="{{seal}}" width="60" height="60" alt="RUE DE MIRÓ · Кожа отражает" style="display:block;width:60px;height:60px;border:0;border-radius:50%">
+</td>
+</tr>
+</table>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

@@ -349,8 +349,19 @@ function order_refresh(array $o): array {
 }
 
 function order_mark_paid(array $o): array {
-    $o['status'] = 'paid'; $o['paid_at'] = date('c');
-    order_save($o);
+    // Страница подтверждения и уведомление банка могут проверить оплату одновременно.
+    $lock = fopen(order_path($o['id']) . '.paid.lock', 'c');
+    if (!$lock) throw new RuntimeException('Cannot lock order payment');
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('Cannot lock order payment');
+        $saved = order_load($o['id']);
+        if (($saved['status'] ?? '') === 'paid') return $saved;
+        $o['status'] = 'paid';
+        $o['paid_at'] = date('c');
+        order_save($o);
+    } finally {
+        fclose($lock);
+    }
     if (($o['type'] ?? '') === 'cert') { cert_issue($o); return $o; }
     if (!empty($o['cert_used'])) cert_spend($o['cert_used']['code'], $o['id'], $o['cert_used']['amount']);
     if (!empty($o['promo']['applied'])) welcome_use($o['promo']['code'], $o['id']);
@@ -361,6 +372,17 @@ function order_mark_paid(array $o): array {
 // ---------- письма ----------
 function mail_send(string $to, string $subject, string $text, string $replyTo = ''): bool {
     return mail_out($to, $subject, "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64", chunk_split(base64_encode($text)), $replyTo);
+}
+
+function mail_send_alternative(string $to, string $subject, string $text, string $html, string $replyTo = ''): bool {
+    $boundary = 'rdm-' . bin2hex(random_bytes(16));
+    $body = '';
+    foreach (['text/plain' => $text, 'text/html' => $html] as $type => $content) {
+        $body .= "--$boundary\r\nContent-Type: $type; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($content));
+    }
+    $body .= "--$boundary--\r\n";
+    return mail_out($to, $subject, 'Content-Type: multipart/alternative; boundary="' . $boundary . '"', $body, $replyTo);
 }
 
 // Отправка письма: через SMTP почтового ящика магазина (если указан в config.php → smtp) — так письма подписаны DKIM
@@ -409,7 +431,10 @@ function order_text(array $o): string {
     $l = [];
     foreach ($o['lines'] as $x) $l[] = '• ' . $x['name'] . ' — ' . $x['qty'] . ' шт. = ' . rub((int)round($x['amount'] / 100));
     $d = $o['delivery'];
-    $where = trim(($d['city']['name'] ?? '') . ', ' . ($d['pvz']['address'] ?? $d['pvzManual'] ?? $d['address'] ?? ''), ', ');
+    $place = trim((string)($d['pvz']['address'] ?? ''))
+        ?: trim((string)($d['pvzManual'] ?? ''))
+        ?: trim((string)($d['address'] ?? ''));
+    $where = trim(($d['city']['name'] ?? '') . ', ' . $place, ', ');
     if (!empty($d['pvz']['code'])) $where .= ' (ПВЗ ' . $d['pvz']['code'] . ')';
     return implode("\n", $l) . "\n\n"
         . 'Товары без скидок: ' . rub($o['full']) . ($o['full'] > $o['sum'] ? "\nСкидка: −" . rub($o['full'] - $o['sum']) : '') . "\n"
@@ -431,7 +456,22 @@ function mail_order(array $o, bool $paid): void {
         $hello = 'Здравствуйте, ' . $o['customer']['name'] . "!\n\n"
             . ($paid ? "Спасибо за заказ {$o['id']} — оплата получена. Мы соберём его и передадим в доставку в течение 1–3 рабочих дней, а затем пришлём номер для отслеживания. Кассовый чек придёт отдельным письмом.\n\n"
                      : "Спасибо за заказ {$o['id']}! Мы свяжемся с вами, чтобы подтвердить состав и доставку, и пришлём ссылку на оплату.\n\n");
-        mail_send($o['customer']['email'], "RUE DE MIRÓ — заказ {$o['id']}", $hello . $t . "\nВопросы — ответьте на это письмо, напишите в Telegram: @ruedemiro_salut (https://t.me/ruedemiro_salut)\n\nRUE DE MIRÓ\n" . $c['site'], $c['shop_email']);
+        $subject = "RUE DE MIRÓ — заказ {$o['id']}";
+        $text = $hello . $t . "\nВопросы — ответьте на это письмо, напишите в Telegram: @ruedemiro_salut (https://t.me/ruedemiro_salut)\n\nRUE DE MIRÓ\n" . $c['site'];
+        if ($paid) {
+            $subject = "Заказ {$o['id']} · оплата получена";
+            try {
+                require_once __DIR__ . '/email/lib.php';
+                $html = order_email_paid_html($o);
+            } catch (Throwable $err) {
+                error_log('[RDM] Cannot render paid order email: ' . $err->getMessage());
+                mail_send($o['customer']['email'], $subject, $text, $c['shop_email']);
+                return;
+            }
+            mail_send_alternative($o['customer']['email'], $subject, $text, $html, $c['shop_email']);
+            return;
+        }
+        mail_send($o['customer']['email'], $subject, $text, $c['shop_email']);
     }
 }
 

@@ -37,11 +37,11 @@ function fulfillment_write(string $path, array $data): void {
 }
 
 function fulfillment_tracking_url(string $track): string {
-    return 'https://www.cdek.ru/ru/tracking/?order_id=' . rawurlencode($track);
+    return 'https://cdek.ru/m/order/' . rawurlencode($track);
 }
 
 // Файл с согласованным письмом возвращает массив subject, text, html.
-// В text и html используются {{order_id}}, {{tracking_number}}, {{tracking_url}}.
+// Поля заказа подставляются отдельно для обычного текста и HTML.
 function fulfillment_template(): ?array {
     $path = __DIR__ . '/tracking-email-template.php';
     if (!is_file($path)) return null;
@@ -52,7 +52,7 @@ function fulfillment_template(): ?array {
     }
     foreach (['text', 'html'] as $part) {
         if (!is_string($template[$part] ?? null)) return null;
-        foreach (['{{order_id}}', '{{tracking_number}}', '{{tracking_url}}'] as $placeholder) {
+        foreach (['{{order_id}}', '{{tracking_number}}', '{{tracking_url}}', '{{greeting}}', '{{delivery_method}}'] as $placeholder) {
             if (strpos($template[$part], $placeholder) === false) return null;
         }
     }
@@ -61,23 +61,21 @@ function fulfillment_template(): ?array {
 
 function fulfillment_mail(array $order, string $track, array $template): bool {
     require_once dirname(__DIR__) . '/api/lib.php';
+    require_once dirname(__DIR__) . '/api/email/lib.php';
     $values = [
         '{{order_id}}' => $order['id'],
         '{{tracking_number}}' => $track,
         '{{tracking_url}}' => fulfillment_tracking_url($track),
+        '{{greeting}}' => order_email_greeting($order),
+        '{{delivery_method}}' => order_email_delivery($order),
     ];
-    $escaped = array_map(static function (string $value): string {
-        return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-    }, $values);
-    $boundary = 'rdm-' . bin2hex(random_bytes(16));
-    $body = '';
-    foreach (['text/plain' => strtr($template['text'], $values), 'text/html' => strtr($template['html'], $escaped)] as $type => $content) {
-        $body .= "--$boundary\r\nContent-Type: $type; charset=UTF-8\r\n"
-            . "Content-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($content));
-    }
-    $body .= "--$boundary--\r\n";
-    return mail_out($order['customer']['email'], strtr($template['subject'], $values),
-        'Content-Type: multipart/alternative; boundary="' . $boundary . '"', $body, cfg()['shop_email']);
+    return mail_send_alternative(
+        $order['customer']['email'],
+        strtr($template['subject'], $values),
+        strtr($template['text'], $values),
+        strtr($template['html'], array_map('order_email_escape', $values)),
+        cfg()['shop_email']
+    );
 }
 
 function fulfillment_update(string $orderFile, array $order, array $input, string $action, ?array $template): string {
