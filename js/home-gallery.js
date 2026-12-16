@@ -4,6 +4,7 @@
   if (!gallery) return;
   var track = gallery.querySelector('.hero-gallery-track');
   var slides = Array.from(track.children);
+  var images = slides.map(function (slide) { return slide.querySelector('img'); });
   var controls = gallery.querySelector('.hero-gallery-controls');
   var counter = gallery.querySelector('.hero-gallery-count');
   var dots = Array.from(gallery.querySelectorAll('[data-slide]'));
@@ -17,18 +18,30 @@
   var timer = 0;
   var scrollTimer = 0;
 
-  function reveal(i) {
-    var img = slides[i].querySelector('img');
-    if (!img.dataset.src) return;
-    img.srcset = img.dataset.srcset;
-    img.src = img.dataset.src;
-    delete img.dataset.srcset;
-    delete img.dataset.src;
+  images.forEach(function (img) {
+    var webp = img.previousElementSibling;
+    function useJpeg() { webp.remove(); }
+    img.addEventListener('error', useJpeg, { once: true });
+    if (img.currentSrc && img.complete && !img.naturalWidth) useJpeg();
+  });
+
+  function preload(i) {
+    if (images[i]) images[i].loading = 'eager';
+  }
+
+  function scrollToSlide(i, smooth) {
+    var left = slides[i].offsetLeft;
+    if (typeof track.scrollTo === 'function') {
+      track.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'auto' });
+    } else {
+      track.scrollLeft = left;
+    }
   }
 
   function display(i) {
     index = i;
-    reveal(i);
+    preload(i);
+    preload((i + 1) % slides.length);
     counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
     slides.forEach(function (slide, position) {
       slide.setAttribute('aria-hidden', position === i ? 'false' : 'true');
@@ -44,17 +57,18 @@
     i = (i + slides.length) % slides.length;
     var skips = Math.abs(i - index) > 1;
     display(i);
-    track.scrollTo({
-      left: track.clientWidth * i,
-      behavior: wraps || skips || motion.matches ? 'auto' : 'smooth'
-    });
+    scrollToSlide(i, !wraps && !skips && !motion.matches);
     schedule();
   }
 
   function schedule() {
     window.clearTimeout(timer);
     if (!running || hovered || focused || !visible || document.hidden) return;
-    timer = window.setTimeout(function () { go(index + 1); }, 6500);
+    timer = window.setTimeout(function () {
+      var next = images[(index + 1) % images.length];
+      if (next.complete && next.naturalWidth) go(index + 1);
+      else schedule();
+    }, 6500);
   }
 
   function setRunning(value) {
@@ -99,8 +113,8 @@
 
   track.addEventListener('touchstart', function () {
     setRunning(false);
-    if (index > 0) reveal(index - 1);
-    if (index < slides.length - 1) reveal(index + 1);
+    preload(index - 1);
+    preload(index + 1);
   }, { passive: true });
   track.addEventListener('scroll', function () {
     window.clearTimeout(scrollTimer);
@@ -111,7 +125,7 @@
   }, { passive: true });
 
   window.addEventListener('resize', function () {
-    track.scrollTo({ left: track.clientWidth * index, behavior: 'auto' });
+    scrollToSlide(index, false);
   });
   document.addEventListener('visibilitychange', schedule);
   function updateMotion(event) {
