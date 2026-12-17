@@ -28,8 +28,11 @@ a{color:#1B1A19}a:hover{color:#4A4846}
 .btn:hover{background:#4A4846 !important;color:#FFFFFF !important}
 .btn-o:hover{background:#1B1A19 !important;color:#FFFFFF !important}
 .opt{transition:border-color 200ms}
-.quick-options .opt{hyphens:auto;overflow-wrap:anywhere}
-@media (max-width:360px){.quick-options[role="radiogroup"]{grid-template-columns:minmax(0,1fr) !important}}
+.quick-options .opt{hyphens:none;overflow-wrap:normal;word-break:normal;padding:18px !important;gap:12px !important}
+.quick-options .opt-title{font-size:15px;font-weight:500;line-height:1.35}
+.quick-options .opt-hint{font-size:14px;line-height:1.55;color:#4A4846}
+@media (max-width:900px){.quick-options .opt{padding:12px !important}.quick-options .opt-title{font-size:14px}}
+@media (max-width:380px){.quick-options[role="radiogroup"]{grid-template-columns:minmax(0,1fr) !important}}
 .qopt{transition:background 200ms}.qopt:hover{background:#F6F4F0 !important}
 .opt:hover{border-color:#1B1A19 !important}
 @media (max-width:900px){
@@ -255,8 +258,8 @@ h2{font-size:26px !important}
 <sc-for list="{{options}}" as="o" hint-placeholder-count="5">
 <button type="button" class="opt" role="radio" aria-checked="{{o.checked}}" data-dc-onclick="{{o.pick}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-height: 200px; padding: 24px; text-align: left; font: inherit; color: #1B1A19; cursor: pointer; background: {{o.bg}}; border: {{o.border}}">
 <span style="display: block; width: 40px; height: 40px; border: 1px solid #D6D2CB; background: {{o.color}}"></span>
-<span style="font-size: 16px; font-weight: 500; line-height: 1.3">{{o.state}}</span>
-<span style="font-size: 14px; line-height: 1.5; color: #4A4846">{{o.hint}}</span>
+<span class="opt-title">{{o.state}}</span>
+<span class="opt-hint">{{o.hint}}</span>
 </button>
 </sc-for>
 </div>
@@ -559,7 +562,7 @@ var F = [
 { id: 'core', href: '/core', state: 'Восстановление +\xa0Защита +\xa0Интенсивное увлажнение', hint: 'Масла миндаля и ши интенсивно увлажняют и восстанавливают защитный барьер кожи, возвращая ей мягкость и бархатистость.', name: 'CORE', tagline: 'Восстановление и комфорт', color: '#EFEBE0', img: '/img/core.jpeg', zones: 'голени · руки · локти · колени', inci: 'Squalane, Almond oil, Cholesterol', text: 'Поддерживает защитный барьер. Кожа ощущается мягче, без жирной плёнки.' },
 { id: 'recharge', href: '/recharge', state: 'Питание +\xa0Тонус +\xa0Упругость', hint: 'Масла камелии и фундука, экстракты амаранта и имбиря питают кожу, возвращая ей упругость и свежесть.', name: 'RECHARGE', tagline: 'Тонус и эластичность', color: '#EDC6CC', img: '/img/recharge.jpg', zones: 'бёдра · ягодицы · живот · грудь · руки', inci: 'Amaranth, Ginger, Soybean oil', text: 'Питает и дарит ощущение тонуса. Визуально кожа выглядит более гладкой.' },
 { id: 'escape', href: '/escape', state: 'Успокаивает +\xa0Балансирует +\xa0Снимает воспаления', hint: 'Масло нима и экстракты арники, ивы и гамамелиса бережно ухаживают за чувствительной и проблемной кожей.', name: 'ESCAPE', tagline: 'Баланс и ровная текстура', color: '#DCCFC1', img: '/img/escape.jpg', zones: 'спина · плечи · руки · декольте', inci: 'Neem oil, Willow bark, Witch hazel', text: 'Помогает коже прийти в баланс. Текстура визуально ровнее.' },
-{ id: 'weightless', href: '/weightless', state: 'Охлаждение +\xa0Снятие напряжения +\xa0Восстановление', hint: 'Масло мгновенно снимает усталость и напряжение в мышцах, возвращая коже свежесть и лёгкость.', name: 'WEIGHTLESS', tagline: 'Расслабление и лёгкость', color: '#E4E0DA', img: '/img/weightless.jpg', zones: 'икры · ступни · трапеция', inci: 'Almond oil, Menthyl lactate, Cornflower', text: 'Лёгкое охлаждение и ощущение лёгкости. Хорошо вечером, после долгого дня.' },
+{ id: 'weightless', href: '/weightless', state: 'Охлаждение +\xa0Снятие напряжения +\xa0Восстановление', hint: 'Ментиллактат даёт ощущение прохлады, а экстракт василька успокаивает кожу. Масло помогает снять ощущение усталости и напряжения после нагрузки.', name: 'WEIGHTLESS', tagline: 'Расслабление и лёгкость', color: '#E4E0DA', img: '/img/weightless.jpg', zones: 'икры · ступни · трапеция', inci: 'Almond oil, Menthyl lactate, Cornflower', text: 'Лёгкое охлаждение и ощущение лёгкости. Хорошо вечером, после долгого дня.' },
 { id: 'balance', href: '/balance', state: 'Защита от солнца +\xa0Антипигментация +\xa0Сияние', hint: 'Масло с SPF 20 защищает от УФ-излучения. Формула с экстрактами сельдерея и жемчужным порошком выравнивает тон и придаёт коже естественное сияние.', name: 'BALANCE', tagline: 'Ровный тон и сатиновый финиш', color: '#EEDC8C', img: '/img/balance.jpg', zones: 'руки · плечи · декольте · ноги', inci: 'Celery extract, Pearl powder', text: 'Экстракт сельдерея и жемчужная пудра визуально выравнивают тон и дают мягкое сияние с сатиновым финишем.' }
 ];
 var self = this;
